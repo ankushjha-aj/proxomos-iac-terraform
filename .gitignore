@@ -1,0 +1,22 @@
+# Secrets
+terraform.tfvars
+*.auto.tfvars
+
+# Terraform state & working dirs (state is local-only by design)
+**/.terraform/
+**/state/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# Large downloads
+downloads/
+
+# Dashboard lives in its own repo (proxomos-iac-dashboard), cloned into dashboard/
+dashboard/
+
+# Saved plans
+**/tfplan
+
+# Office temp/lock files
+~$*

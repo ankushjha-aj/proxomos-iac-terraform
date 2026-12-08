@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars and fill in. terraform.tfvars is git-ignored.
+pve_endpoint  = "https://localhost:8006/"
+pve_api_token = "terraform@pve!tf=<token-secret>"
+pve_node      = "pve"
+
+# Console password per server (name must match config.yml)
+vm_passwords = {
+  "ankush-proxomos" = "<password>"
+}
