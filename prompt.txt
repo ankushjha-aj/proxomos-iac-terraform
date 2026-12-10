@@ -1,0 +1,1812 @@
+ok design bana ke bhejta hun :
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proxmox-IAC — Overview &amp; Servers</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-orange': '#F66018',
+        'accent-amber': '#D97706',
+        'accent-blue': '#346EF6',
+        'accent-cyan': '#2192FD',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-bright': '#22C55E',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'terminal-bg': '#0F1012',
+        'terminal-surface': '#17191C',
+        'terminal-text': '#E5E7EB',
+        'terminal-green': '#4ADE80',
+        'light-primary': '#A33900',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CC4900',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#0051D5',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#316BF3',
+        'light-on-secondary-container': '#FFFFFF',
+        'light-tertiary': '#005DA8',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0076D2',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7FC',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8FAFF',
+        'light-surface-dim': '#E2E9F5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#38485D',
+        'light-outline': '#68788F',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#FFB599',
+        'dark-primary': '#FFB599',
+        'dark-on-primary': '#5A1C00',
+        'dark-primary-container': '#F66018',
+        'dark-on-primary-container': '#2A2A2A',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#002A78',
+        'dark-secondary-container': '#0053DB',
+        'dark-on-secondary-container': '#FFFFFF',
+        'dark-tertiary': '#A4C9FF',
+        'dark-on-tertiary': '#00315D',
+        'dark-tertiary-container': '#2192FD',
+        'dark-on-tertiary-container': '#002141',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111214',
+        'dark-on-background': '#F1F3F5',
+        'dark-surface': '#16181B',
+        'dark-surface-dim': '#111214',
+        'dark-surface-bright': '#2C2F36',
+        'dark-surface-container-lowest': '#0D0E10',
+        'dark-surface-container-low': '#1C1E22',
+        'dark-surface-container': '#22252A',
+        'dark-surface-container-high': '#2A2D34',
+        'dark-surface-container-highest': '#32363E',
+        'dark-on-surface': '#F1F3F5',
+        'dark-surface-variant': '#262930',
+        'dark-on-surface-variant': '#A1A7B3',
+        'dark-outline': '#7E8490',
+        'dark-outline-variant': '#353942',
+        'dark-inverse-surface': '#E5E7EB',
+        'dark-inverse-on-surface': '#1C1E22',
+        'dark-inverse-primary': '#A73A00',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500;600&amp;family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="min-h-[1024px] bg-gradient-to-br from-light-background via-light-surface to-light-surface-container-low text-light-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Gradient Accent Hairline -->
+    <div class="h-1 w-full bg-gradient-to-r from-light-primary via-accent-orange to-light-secondary"></div>
+
+    <!-- App Header Shell -->
+    <header class="sticky top-0 z-20 bg-gradient-to-r from-light-surface-bright via-light-surface-bright to-light-surface-container-low border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-primary-container text-light-on-primary flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">dns</span>
+          </div>
+          <div class="flex flex-col">
+            <h1 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Proxmox-IAC</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Terraform control panel for Proxmox VE</p>
+          </div>
+        </div>
+
+        <nav aria-label="Cluster status and utilities" class="flex items-center gap-gutter-md">
+          <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-gradient-to-r from-light-surface-container-low to-light-surface-bright border border-light-outline-variant">
+            <span class="w-2 h-2 rounded-full bg-success-bright"></span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Node <strong class="font-mono text-mono-sm font-semibold">pve</strong> online</span>
+          </div>
+          <a href="#proxmox-ui" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Proxmox UI</span>
+          </a>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-bright text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-section">
+      <!-- KPI Row -->
+      <section aria-label="Cluster resource overview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+        <!-- KPI 1: Servers -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative overflow-hidden rounded-lg bg-gradient-to-br from-light-surface-bright via-light-surface-bright to-light-surface-container-low border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Servers</h2>
+            <span class="w-8 h-8 rounded bg-gradient-to-br from-light-surface-container-low to-light-surface-container border border-light-outline-variant text-light-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">dns</span>
+            </span>
+          </header>
+          <div class="flex items-baseline gap-gutter-xs">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">2</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">in config</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">1 running · 1 deployed</p>
+        </article>
+
+        <!-- KPI 2: vCPU Allocated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative overflow-hidden rounded-lg bg-gradient-to-br from-light-surface-bright via-light-surface-bright to-light-surface-container-low border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">vCPU Allocated</h2>
+            <span class="w-8 h-8 rounded bg-gradient-to-br from-light-error-container to-light-surface-bright border border-light-outline-variant text-light-error flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">developer_board</span>
+            </span>
+          </header>
+          <div class="flex items-baseline gap-gutter-xs">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">2</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums">/ 2 cores</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="w-full h-1.5 rounded-full bg-light-surface-variant overflow-hidden">
+              <div class="h-full w-full rounded-full bg-gradient-to-r from-light-error to-accent-orange"></div>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">100% allocated</span>
+          </div>
+        </article>
+
+        <!-- KPI 3: RAM Allocated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative overflow-hidden rounded-lg bg-gradient-to-br from-light-surface-bright via-light-surface-bright to-light-surface-container-low border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">RAM Allocated</h2>
+            <span class="w-8 h-8 rounded bg-gradient-to-br from-success-container to-light-surface-bright border border-light-outline-variant text-success flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">memory</span>
+            </span>
+          </header>
+          <div class="flex items-baseline gap-gutter-xs">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">3 GB</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums">/ 5.8 GB</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="w-full h-1.5 rounded-full bg-light-surface-variant overflow-hidden">
+              <div class="h-full w-1/2 rounded-full bg-gradient-to-r from-success to-success-bright"></div>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">52% utilized</span>
+          </div>
+        </article>
+
+        <!-- KPI 4: Storage Free -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="relative overflow-hidden rounded-lg bg-gradient-to-br from-light-surface-bright via-light-surface-bright to-light-surface-container-low border border-light-outline-variant shadow-sm p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Storage Free</h2>
+            <span class="w-8 h-8 rounded bg-gradient-to-br from-light-surface-container to-light-surface-bright border border-light-outline-variant text-light-secondary flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">storage</span>
+            </span>
+          </header>
+          <div class="flex items-baseline gap-gutter-xs">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface tabular-nums">9.3</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums">GB of 10.4</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="w-full h-1.5 rounded-full bg-light-surface-variant overflow-hidden">
+              <div class="h-full w-1/6 rounded-full bg-gradient-to-r from-success to-success-bright"></div>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">89% available</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Servers Inventory Card -->
+      <section data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-gradient-to-b from-light-surface-bright to-light-surface-container-low/40 border border-light-outline-variant shadow-sm overflow-hidden">
+        <header class="px-gutter-lg py-gutter-md bg-gradient-to-r from-light-surface-container-low/60 via-light-surface-bright to-light-surface-container-low/40 border-b border-light-outline-variant flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="w-9 h-9 rounded bg-gradient-to-br from-light-surface-container-low to-light-surface-container border border-light-outline-variant text-light-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">dns</span>
+            </span>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Servers</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Defined in <code class="font-mono text-mono-sm text-light-on-surface">config.yml</code> · VM name = hostname</p>
+            </div>
+          </div>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary shadow-sm hover:opacity-95 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Add server</span>
+          </button>
+        </header>
+
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-gradient-to-r from-light-surface-container-low to-light-surface-bright border-b border-light-outline-variant">
+              <tr>
+                <th scope="col" class="px-gutter-lg py-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Server</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Status</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">IP Address</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">User</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Resources</span>
+                </th>
+                <th scope="col" class="px-gutter-md py-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Password</span>
+                </th>
+                <th scope="col" class="px-gutter-lg py-gutter-sm text-right">
+                  <span class="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant bg-light-surface-container-lowest">
+              <!-- Row 1 -->
+              <tr class="hover:bg-light-surface-container-low/50 transition-colors duration-state-change">
+                <td class="px-gutter-lg py-gutter-md">
+                  <div class="flex items-center gap-gutter-md">
+                    <div class="w-9 h-9 rounded bg-gradient-to-br from-light-surface-container-low to-light-surface-container border border-light-outline-variant text-light-primary flex items-center justify-center">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">dns</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">ankush-proxmox</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">VM ID 101</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container">
+                    <span class="w-2 h-2 rounded-full bg-success"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm">Running</span>
+                  </span>
+                </td>
+                <td class="px-gutter-md py-gutter-md">
+                  <div class="inline-flex items-center gap-gutter-xs">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">10.0.2.20</span>
+                    <button type="button" aria-label="Copy IP 10.0.2.20" class="text-light-on-surface-variant hover:text-light-on-surface">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+                    </button>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">ankush</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md">
+                  <div class="flex flex-wrap items-center gap-gutter-xs">
+                    <span data-design-text-token="body-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface-variant tabular-nums">1 vCPU</span>
+                    <span data-design-text-token="body-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface-variant tabular-nums">1 GB</span>
+                    <span data-design-text-token="body-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface-variant tabular-nums">20 GB</span>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span data-design-text-token="body-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface">Set</span>
+                </td>
+                <td class="px-gutter-lg py-gutter-md text-right">
+                  <div class="inline-flex items-center gap-gutter-xs">
+                    <button type="button" aria-label="Edit ankush-proxmox" class="p-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                    </button>
+                    <button type="button" aria-label="Delete ankush-proxmox" class="p-gutter-xs rounded text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 2 -->
+              <tr class="hover:bg-light-surface-container-low/50 transition-colors duration-state-change">
+                <td class="px-gutter-lg py-gutter-md">
+                  <div class="flex items-center gap-gutter-md">
+                    <div class="w-9 h-9 rounded bg-gradient-to-br from-light-surface-container-low to-light-surface-container border border-light-outline-variant text-light-primary flex items-center justify-center">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">dns</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">ankush-web-1</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">VM ID 102</span>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container">
+                    <span class="w-2 h-2 rounded-full bg-warning"></span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm">Not deployed</span>
+                  </span>
+                </td>
+                <td class="px-gutter-md py-gutter-md">
+                  <div class="inline-flex items-center gap-gutter-xs">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">10.0.2.21</span>
+                    <button type="button" aria-label="Copy IP 10.0.2.21" class="text-light-on-surface-variant hover:text-light-on-surface">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+                    </button>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">ankush</span>
+                </td>
+                <td class="px-gutter-md py-gutter-md">
+                  <div class="flex flex-wrap items-center gap-gutter-xs">
+                    <span data-design-text-token="body-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface-variant tabular-nums">1 vCPU</span>
+                    <span data-design-text-token="body-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface-variant tabular-nums">2 GB</span>
+                    <span data-design-text-token="body-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface-variant tabular-nums">25 GB</span>
+                  </div>
+                </td>
+                <td class="px-gutter-md py-gutter-md">
+                  <span data-design-text-token="body-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-body text-body-sm text-light-on-surface">Set</span>
+                </td>
+                <td class="px-gutter-lg py-gutter-md text-right">
+                  <div class="inline-flex items-center gap-gutter-xs">
+                    <button type="button" aria-label="Edit ankush-web-1" class="p-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                    </button>
+                    <button type="button" aria-label="Delete ankush-web-1" class="p-gutter-xs rounded text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Terraform Execution Card -->
+      <section data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-gradient-to-b from-light-surface-bright to-light-surface-container-low/40 border border-light-outline-variant shadow-sm overflow-hidden">
+        <header class="px-gutter-lg py-gutter-md bg-gradient-to-r from-light-surface-container-low/60 via-light-surface-bright to-light-surface-container-low/40 border-b border-light-outline-variant flex items-center gap-gutter-md">
+          <span class="w-9 h-9 rounded bg-gradient-to-br from-light-surface-container-low to-light-surface-container border border-light-outline-variant text-light-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Terraform</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Project: <span class="font-mono text-mono-sm text-light-on-surface">C:\Users\sanja\Desktop\Proxmox-IAC</span> · local state</p>
+          </div>
+        </header>
+
+        <!-- 3-Step Gradient Stepper -->
+        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-light-outline-variant border-b border-light-outline-variant bg-light-surface-container-lowest">
+          <div class="p-gutter-md flex items-center gap-gutter-md bg-gradient-to-r from-success-container/30 to-transparent">
+            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-on-success-container to-success text-on-success flex items-center justify-center font-label text-label-sm tabular-nums">1</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Configure</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">2 server(s) in config.yml</span>
+            </div>
+          </div>
+
+          <div class="p-gutter-md flex items-center gap-gutter-md bg-gradient-to-r from-light-surface-container-low/60 to-transparent">
+            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-light-primary to-light-primary-container text-light-on-primary flex items-center justify-center font-label text-label-sm tabular-nums">2</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Plan</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Preview the changes</span>
+            </div>
+          </div>
+
+          <div class="p-gutter-md flex items-center gap-gutter-md">
+            <span class="w-7 h-7 rounded-full bg-light-surface-variant text-light-on-surface-variant flex items-center justify-center font-label text-label-sm tabular-nums">3</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant">Apply</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Make the changes in Proxmox</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toolbar & Console -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-md bg-light-surface-container-lowest">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-secondary to-light-tertiary-container text-light-on-secondary shadow-sm hover:opacity-95 transition-opacity duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Plan</span>
+            </button>
+
+            <button data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary" type="button" disabled class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-variant text-light-on-surface-variant border border-light-outline-variant cursor-not-allowed">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Apply</span>
+            </button>
+
+            <span class="h-6 w-px bg-light-outline-variant mx-gutter-xs" aria-hidden="true"></span>
+
+            <button type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-bright text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Init</span>
+            </button>
+            <button type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-bright text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Validate</span>
+            </button>
+            <button type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-bright text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Output</span>
+            </button>
+          </div>
+
+          <!-- Terminal Console -->
+          <div class="rounded-md overflow-hidden border border-dark-outline-variant bg-gradient-to-b from-terminal-surface to-terminal-bg text-terminal-text">
+            <div class="px-gutter-md py-gutter-sm bg-terminal-surface border-b border-dark-outline-variant flex items-center justify-between">
+              <div class="flex items-center gap-gutter-md">
+                <div class="flex items-center gap-gutter-xs" aria-hidden="true">
+                  <span class="w-2.5 h-2.5 rounded-full bg-dark-outline"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-dark-outline"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-dark-outline"></span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">terraform</span>
+              </div>
+              <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-dark-outline-variant bg-dark-surface-container text-terminal-text hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Copy</span>
+              </button>
+            </div>
+            <div class="p-gutter-lg min-h-40 font-mono text-mono-md text-dark-on-surface-variant">
+              <p data-design-text-token="mono-md">Output from Terraform appears here. Start with Plan.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>
+
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proxmox-IAC — Add Server Form</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-orange': '#F66018',
+        'accent-amber': '#D97706',
+        'accent-blue': '#346EF6',
+        'accent-cyan': '#2192FD',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-bright': '#22C55E',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'terminal-bg': '#0F1012',
+        'terminal-surface': '#17191C',
+        'terminal-text': '#E5E7EB',
+        'terminal-green': '#4ADE80',
+        'light-primary': '#A33900',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CC4900',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#0051D5',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#316BF3',
+        'light-on-secondary-container': '#FFFFFF',
+        'light-tertiary': '#005DA8',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0076D2',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7FC',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8FAFF',
+        'light-surface-dim': '#E2E9F5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#38485D',
+        'light-outline': '#68788F',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#FFB599',
+        'dark-primary': '#FFB599',
+        'dark-on-primary': '#5A1C00',
+        'dark-primary-container': '#F66018',
+        'dark-on-primary-container': '#2A2A2A',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#002A78',
+        'dark-secondary-container': '#0053DB',
+        'dark-on-secondary-container': '#FFFFFF',
+        'dark-tertiary': '#A4C9FF',
+        'dark-on-tertiary': '#00315D',
+        'dark-tertiary-container': '#2192FD',
+        'dark-on-tertiary-container': '#002141',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111214',
+        'dark-on-background': '#F1F3F5',
+        'dark-surface': '#16181B',
+        'dark-surface-dim': '#111214',
+        'dark-surface-bright': '#2C2F36',
+        'dark-surface-container-lowest': '#0D0E10',
+        'dark-surface-container-low': '#1C1E22',
+        'dark-surface-container': '#22252A',
+        'dark-surface-container-high': '#2A2D34',
+        'dark-surface-container-highest': '#32363E',
+        'dark-on-surface': '#F1F3F5',
+        'dark-surface-variant': '#262930',
+        'dark-on-surface-variant': '#A1A7B3',
+        'dark-outline': '#7E8490',
+        'dark-outline-variant': '#353942',
+        'dark-inverse-surface': '#E5E7EB',
+        'dark-inverse-on-surface': '#1C1E22',
+        'dark-inverse-primary': '#A73A00',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500;600&amp;family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="min-h-[1024px] bg-gradient-to-br from-light-background via-light-surface to-light-surface-container-low text-light-on-surface font-body antialiased relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <!-- Background Dashboard Context (Behind Scrim) -->
+  <div class="min-h-[1024px] flex flex-col pointer-events-none select-none" aria-hidden="true" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="h-1 w-full bg-gradient-to-r from-light-primary via-accent-orange to-light-secondary"></div>
+    <header class="bg-light-surface-bright border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center gap-gutter-md">
+        <div class="w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-primary-container text-light-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md">dns</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-light-on-surface">Proxmox-IAC</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Terraform control panel for Proxmox VE</span>
+        </div>
+      </div>
+    </header>
+    <main class="max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg grid grid-cols-4 gap-gutter-md">
+      <div class="rounded-md bg-light-surface-bright border border-light-outline-variant p-gutter-lg">
+        <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Servers</span>
+        <p class="font-headline text-headline-lg text-light-on-surface">2 in config</p>
+      </div>
+      <div class="rounded-md bg-light-surface-bright border border-light-outline-variant p-gutter-lg">
+        <span class="font-label text-label-sm uppercase text-light-on-surface-variant">vCPU Allocated</span>
+        <p class="font-headline text-headline-lg text-light-on-surface">2 / 2 cores</p>
+      </div>
+      <div class="rounded-md bg-light-surface-bright border border-light-outline-variant p-gutter-lg">
+        <span class="font-label text-label-sm uppercase text-light-on-surface-variant">RAM Allocated</span>
+        <p class="font-headline text-headline-lg text-light-on-surface">3 GB / 5.8 GB</p>
+      </div>
+      <div class="rounded-md bg-light-surface-bright border border-light-outline-variant p-gutter-lg">
+        <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Storage Free</span>
+        <p class="font-headline text-headline-lg text-light-on-surface">9.3 GB of 10.4</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Scrim & Right Drawer -->
+  <div class="fixed inset-0 z-30 bg-light-inverse-surface/25 flex justify-end">
+    <aside data-component-id="drawer-right" data-component-type="drawer" data-component-variant="right" aria-labelledby="add-server-title" class="w-full max-w-md min-h-[1024px] bg-gradient-to-b from-light-surface-bright via-light-surface-bright to-light-surface-container-low border-l border-light-outline-variant shadow-2xl flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="h-1 w-full bg-gradient-to-r from-light-primary via-accent-orange to-light-secondary"></div>
+        <header class="px-gutter-lg py-gutter-md bg-gradient-to-r from-light-surface-bright to-light-surface-container-low/60 border-b border-light-outline-variant flex items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 id="add-server-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Add server</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-balance">Saved to <code class="font-mono text-mono-sm text-light-on-surface">config.yml</code>. Nothing changes in Proxmox until Plan → Apply.</p>
+          </div>
+          <button type="button" aria-label="Close drawer" class="p-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <form class="p-gutter-lg flex flex-col gap-gutter-lg">
+          <!-- Identity Section -->
+          <section class="flex flex-col gap-gutter-md">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Identity</h2>
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Server name</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Used as the Proxmox VM name and the hostname. Lowercase, digits and &#34;-&#34;.</span>
+              <input type="text" value="ankush-web-01" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+            </label>
+
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">VM ID</span>
+                <input type="text" value="103" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">IP address</span>
+                <input type="text" value="10.0.2.22/24" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+              </label>
+            </div>
+          </section>
+
+          <!-- Login Section -->
+          <section class="flex flex-col gap-gutter-md">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Login</h2>
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Username</span>
+                <input type="text" value="ankush" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Password</span>
+                <div class="relative">
+                  <input type="text" placeholder="Leave blank for random" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm pr-14 font-body text-body-md text-light-on-surface focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+                  <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 px-gutter-xs text-label-sm font-label text-light-on-surface-variant hover:text-light-on-surface">Show</button>
+                </div>
+              </label>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Blank = Terraform generates a random password.</p>
+          </section>
+
+          <!-- Resources Section -->
+          <section class="flex flex-col gap-gutter-md">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Resources</h2>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">CPU cores</span>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-primary bg-gradient-to-r from-light-surface-container-low to-light-surface-bright text-light-primary font-label text-label-lg">1 core</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">2 cores</button>
+              </div>
+              <input type="text" value="1" aria-label="Custom CPU cores" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">RAM (MB)</span>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">512 MB</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-primary bg-gradient-to-r from-light-surface-container-low to-light-surface-bright text-light-primary font-label text-label-lg">1 GB</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">2 GB</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">4 GB</button>
+              </div>
+              <input type="text" value="1024" aria-label="Custom RAM in MB" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Disk (GB)</span>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-primary bg-gradient-to-r from-light-surface-container-low to-light-surface-bright text-light-primary font-label text-label-lg">10 GB</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">20 GB</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">40 GB</button>
+              </div>
+              <input type="text" value="10" aria-label="Custom Disk in GB" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums">
+            </div>
+          </section>
+        </form>
+      </div>
+
+      <footer class="px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-bright flex items-center gap-gutter-sm">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary shadow-sm hover:opacity-95 transition-opacity duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Save to config</span>
+        </button>
+        <button type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-bright text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancel</span>
+        </button>
+      </footer>
+    </aside>
+  </div>
+
+
+</body></html>
+
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proxmox-IAC — Edit Server Form</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-orange': '#F66018',
+        'accent-amber': '#D97706',
+        'accent-blue': '#346EF6',
+        'accent-cyan': '#2192FD',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-bright': '#22C55E',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'terminal-bg': '#0F1012',
+        'terminal-surface': '#17191C',
+        'terminal-text': '#E5E7EB',
+        'terminal-green': '#4ADE80',
+        'light-primary': '#A33900',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CC4900',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#0051D5',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#316BF3',
+        'light-on-secondary-container': '#FFFFFF',
+        'light-tertiary': '#005DA8',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0076D2',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7FC',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8FAFF',
+        'light-surface-dim': '#E2E9F5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#38485D',
+        'light-outline': '#68788F',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#FFB599',
+        'dark-primary': '#FFB599',
+        'dark-on-primary': '#5A1C00',
+        'dark-primary-container': '#F66018',
+        'dark-on-primary-container': '#2A2A2A',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#002A78',
+        'dark-secondary-container': '#0053DB',
+        'dark-on-secondary-container': '#FFFFFF',
+        'dark-tertiary': '#A4C9FF',
+        'dark-on-tertiary': '#00315D',
+        'dark-tertiary-container': '#2192FD',
+        'dark-on-tertiary-container': '#002141',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111214',
+        'dark-on-background': '#F1F3F5',
+        'dark-surface': '#16181B',
+        'dark-surface-dim': '#111214',
+        'dark-surface-bright': '#2C2F36',
+        'dark-surface-container-lowest': '#0D0E10',
+        'dark-surface-container-low': '#1C1E22',
+        'dark-surface-container': '#22252A',
+        'dark-surface-container-high': '#2A2D34',
+        'dark-surface-container-highest': '#32363E',
+        'dark-on-surface': '#F1F3F5',
+        'dark-surface-variant': '#262930',
+        'dark-on-surface-variant': '#A1A7B3',
+        'dark-outline': '#7E8490',
+        'dark-outline-variant': '#353942',
+        'dark-inverse-surface': '#E5E7EB',
+        'dark-inverse-on-surface': '#1C1E22',
+        'dark-inverse-primary': '#A73A00',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500;600&amp;family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="min-h-[1024px] bg-gradient-to-br from-light-background via-light-surface to-light-surface-container-low text-light-on-surface font-body antialiased relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <!-- Background Dashboard Context (Behind Scrim) -->
+  <div class="min-h-[1024px] flex flex-col pointer-events-none select-none" aria-hidden="true" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="h-1 w-full bg-gradient-to-r from-light-primary via-accent-orange to-light-secondary"></div>
+    <header class="bg-light-surface-bright border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center gap-gutter-md">
+        <div class="w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-primary-container text-light-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md">dns</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-light-on-surface">Proxmox-IAC</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant">Terraform control panel for Proxmox VE</span>
+        </div>
+      </div>
+    </header>
+    <main class="max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg grid grid-cols-4 gap-gutter-md">
+      <div class="rounded-md bg-light-surface-bright border border-light-outline-variant p-gutter-lg">
+        <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Servers</span>
+        <p class="font-headline text-headline-lg text-light-on-surface">2 in config</p>
+      </div>
+      <div class="rounded-md bg-light-surface-bright border border-light-outline-variant p-gutter-lg">
+        <span class="font-label text-label-sm uppercase text-light-on-surface-variant">vCPU Allocated</span>
+        <p class="font-headline text-headline-lg text-light-on-surface">2 / 2 cores</p>
+      </div>
+      <div class="rounded-md bg-light-surface-bright border border-light-outline-variant p-gutter-lg">
+        <span class="font-label text-label-sm uppercase text-light-on-surface-variant">RAM Allocated</span>
+        <p class="font-headline text-headline-lg text-light-on-surface">3 GB / 5.8 GB</p>
+      </div>
+      <div class="rounded-md bg-light-surface-bright border border-light-outline-variant p-gutter-lg">
+        <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Storage Free</span>
+        <p class="font-headline text-headline-lg text-light-on-surface">9.3 GB of 10.4</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Scrim & Right Drawer -->
+  <div class="fixed inset-0 z-30 bg-light-inverse-surface/25 flex justify-end">
+    <aside data-component-id="drawer-right" data-component-type="drawer" data-component-variant="right" aria-labelledby="edit-server-title" class="w-full max-w-md min-h-[1024px] bg-gradient-to-b from-light-surface-bright via-light-surface-bright to-light-surface-container-low border-l border-light-outline-variant shadow-2xl flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="h-1 w-full bg-gradient-to-r from-light-primary via-accent-orange to-light-secondary"></div>
+        <header class="px-gutter-lg py-gutter-md bg-gradient-to-r from-light-surface-bright to-light-surface-container-low/60 border-b border-light-outline-variant flex items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 id="edit-server-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Edit ankush-proxmox</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-balance">Saved to <code class="font-mono text-mono-sm text-light-on-surface">config.yml</code>. Nothing changes in Proxmox until Plan → Apply.</p>
+          </div>
+          <button type="button" aria-label="Close drawer" class="p-gutter-xs rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <form class="p-gutter-lg flex flex-col gap-gutter-lg">
+          <!-- Identity Section -->
+          <section class="flex flex-col gap-gutter-md">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Identity</h2>
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Server name</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Used as the Proxmox VM name and the hostname. Lowercase, digits and &#34;-&#34;.</span>
+              <input type="text" value="ankush-proxmox" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+            </label>
+
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">VM ID</span>
+                <input type="text" value="101" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">IP address</span>
+                <input type="text" value="10.0.2.20/24" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+              </label>
+            </div>
+          </section>
+
+          <!-- Login Section -->
+          <section class="flex flex-col gap-gutter-md">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Login</h2>
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Username</span>
+                <input type="text" value="ankush" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+              </label>
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Password</span>
+                <div class="relative">
+                  <input type="text" value="•••••• (unchanged)" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm pr-14 font-body text-body-md text-light-on-surface-variant focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+                  <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 px-gutter-xs text-label-sm font-label text-light-on-surface-variant hover:text-light-on-surface">Show</button>
+                </div>
+              </label>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Leave blank to keep the current password.</p>
+          </section>
+
+          <!-- Resources Section -->
+          <section class="flex flex-col gap-gutter-md">
+            <h2 data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-light-on-surface-variant">Resources</h2>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">CPU cores</span>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-primary bg-gradient-to-r from-light-surface-container-low to-light-surface-bright text-light-primary font-label text-label-lg">1 core</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">2 cores</button>
+              </div>
+              <input type="text" value="1" aria-label="Custom CPU cores" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">RAM (MB)</span>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">512 MB</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-primary bg-gradient-to-r from-light-surface-container-low to-light-surface-bright text-light-primary font-label text-label-lg">1 GB</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">2 GB</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">4 GB</button>
+              </div>
+              <input type="text" value="1024" aria-label="Custom RAM in MB" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums">
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Disk (GB)</span>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">10 GB</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-primary bg-gradient-to-r from-light-surface-container-low to-light-surface-bright text-light-primary font-label text-label-lg">20 GB</button>
+                <button type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">40 GB</button>
+              </div>
+              <input type="text" value="20" aria-label="Custom Disk in GB" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums">
+            </div>
+
+            <!-- In-place Update Info Banner -->
+            <div class="rounded-md bg-gradient-to-r from-light-surface-container-low to-light-surface-container border border-light-outline-variant p-gutter-md flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">info</span>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary">CPU, RAM and disk changes are applied in place. Changing the name or VM ID rebuilds the VM. Disks can grow but not shrink.</p>
+            </div>
+          </section>
+        </form>
+      </div>
+
+      <footer class="px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-bright flex items-center gap-gutter-sm">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary shadow-sm hover:opacity-95 transition-opacity duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">check</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Save to config</span>
+        </button>
+        <button type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-bright text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Cancel</span>
+        </button>
+      </footer>
+    </aside>
+  </div>
+
+
+</body></html>
+
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proxmox-IAC — Terraform Plan Console</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-orange': '#F66018',
+        'accent-amber': '#D97706',
+        'accent-blue': '#346EF6',
+        'accent-cyan': '#2192FD',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-bright': '#22C55E',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'terminal-bg': '#0F1012',
+        'terminal-surface': '#17191C',
+        'terminal-text': '#E5E7EB',
+        'terminal-green': '#4ADE80',
+        'light-primary': '#A33900',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CC4900',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#0051D5',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#316BF3',
+        'light-on-secondary-container': '#FFFFFF',
+        'light-tertiary': '#005DA8',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0076D2',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7FC',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8FAFF',
+        'light-surface-dim': '#E2E9F5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#38485D',
+        'light-outline': '#68788F',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#FFB599',
+        'dark-primary': '#FFB599',
+        'dark-on-primary': '#5A1C00',
+        'dark-primary-container': '#F66018',
+        'dark-on-primary-container': '#2A2A2A',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#002A78',
+        'dark-secondary-container': '#0053DB',
+        'dark-on-secondary-container': '#FFFFFF',
+        'dark-tertiary': '#A4C9FF',
+        'dark-on-tertiary': '#00315D',
+        'dark-tertiary-container': '#2192FD',
+        'dark-on-tertiary-container': '#002141',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111214',
+        'dark-on-background': '#F1F3F5',
+        'dark-surface': '#16181B',
+        'dark-surface-dim': '#111214',
+        'dark-surface-bright': '#2C2F36',
+        'dark-surface-container-lowest': '#0D0E10',
+        'dark-surface-container-low': '#1C1E22',
+        'dark-surface-container': '#22252A',
+        'dark-surface-container-high': '#2A2D34',
+        'dark-surface-container-highest': '#32363E',
+        'dark-on-surface': '#F1F3F5',
+        'dark-surface-variant': '#262930',
+        'dark-on-surface-variant': '#A1A7B3',
+        'dark-outline': '#7E8490',
+        'dark-outline-variant': '#353942',
+        'dark-inverse-surface': '#E5E7EB',
+        'dark-inverse-on-surface': '#1C1E22',
+        'dark-inverse-primary': '#A73A00',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500;600&amp;family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="min-h-[1024px] bg-gradient-to-br from-light-background via-light-surface to-light-surface-container-low text-light-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Gradient Accent Hairline -->
+    <div class="h-1 w-full bg-gradient-to-r from-light-primary via-accent-orange to-light-secondary"></div>
+
+    <!-- App Header Shell -->
+    <header class="sticky top-0 z-20 bg-gradient-to-r from-light-surface-bright via-light-surface-bright to-light-surface-container-low border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-primary-container text-light-on-primary flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">dns</span>
+          </div>
+          <div class="flex flex-col">
+            <h1 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Proxmox-IAC</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Terraform control panel for Proxmox VE</p>
+          </div>
+        </div>
+
+        <nav aria-label="Cluster status and utilities" class="flex items-center gap-gutter-md">
+          <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-gradient-to-r from-light-surface-container-low to-light-surface-bright border border-light-outline-variant">
+            <span class="w-2 h-2 rounded-full bg-success-bright"></span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Node <strong class="font-mono text-mono-sm font-semibold">pve</strong> online</span>
+          </div>
+          <a href="#proxmox-ui" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Proxmox UI</span>
+          </a>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-bright text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-section">
+      <!-- Pending Server Context Row -->
+      <section aria-label="Pending server change" class="rounded-lg bg-gradient-to-r from-light-surface-bright via-light-surface-bright to-light-surface-container-low border border-light-outline-variant shadow-sm px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-9 h-9 rounded bg-gradient-to-br from-light-surface-container-low to-light-surface-container border border-light-outline-variant text-light-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dns</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">ankush-web-1</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">VM ID 102</span>
+          </div>
+        </div>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container">
+          <span class="w-2 h-2 rounded-full bg-warning"></span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Not deployed</span>
+        </span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">10.0.2.21</span>
+        <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">ankush</span>
+        <div class="flex items-center gap-gutter-xs">
+          <span data-design-text-token="body-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm text-light-on-surface-variant tabular-nums">1 vCPU</span>
+          <span data-design-text-token="body-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm text-light-on-surface-variant tabular-nums">2 GB</span>
+          <span data-design-text-token="body-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm text-light-on-surface-variant tabular-nums">25 GB</span>
+        </div>
+        <span data-design-text-token="body-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm text-light-on-surface">Set</span>
+      </section>
+
+      <!-- Terraform Execution Card (Plan Ready State) -->
+      <section data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-gradient-to-b from-light-surface-bright to-light-surface-container-low/40 border border-light-outline-variant shadow-sm overflow-hidden">
+        <header class="px-gutter-lg py-gutter-md bg-gradient-to-r from-light-surface-container-low/60 via-light-surface-bright to-light-surface-container-low/40 border-b border-light-outline-variant flex items-center gap-gutter-md">
+          <span class="w-9 h-9 rounded bg-gradient-to-br from-light-surface-container-low to-light-surface-container border border-light-outline-variant text-light-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Terraform</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Project: <span class="font-mono text-mono-sm text-light-on-surface">C:\Users\sanja\Desktop\Proxmox-IAC</span> · local state</p>
+          </div>
+        </header>
+
+        <!-- 3-Step Gradient Stepper (Plan Complete, Apply Ready) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-light-outline-variant border-b border-light-outline-variant bg-light-surface-container-lowest">
+          <div class="p-gutter-md flex items-center gap-gutter-md bg-gradient-to-r from-success-container/30 to-transparent">
+            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-on-success-container to-success text-on-success flex items-center justify-center font-label text-label-sm tabular-nums">1</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Configure</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">2 server(s) in config.yml</span>
+            </div>
+          </div>
+
+          <div class="p-gutter-md flex items-start gap-gutter-md bg-gradient-to-r from-success-container/30 to-transparent">
+            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-on-success-container to-success text-on-success flex items-center justify-center font-label text-label-sm tabular-nums shrink-0">2</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Plan</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Plan ready to apply</span>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-mono text-mono-sm tabular-nums">+1 add</span>
+                <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-mono text-mono-sm tabular-nums">~0 change</span>
+                <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-mono text-mono-sm tabular-nums">-0 destroy</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-gutter-md flex items-center gap-gutter-md bg-gradient-to-r from-light-surface-container-low/70 to-transparent">
+            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-light-primary to-light-primary-container text-light-on-primary flex items-center justify-center font-label text-label-sm tabular-nums">3</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Apply</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Ready: click Apply</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toolbar & Plan Output -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-md bg-light-surface-container-lowest">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-secondary to-light-tertiary-container text-light-on-secondary shadow-sm hover:opacity-95 transition-opacity duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Plan</span>
+              </button>
+
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary shadow-sm hover:opacity-95 transition-opacity duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Apply</span>
+              </button>
+
+              <span class="h-6 w-px bg-light-outline-variant mx-gutter-xs" aria-hidden="true"></span>
+
+              <button type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-bright text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Init</span>
+              </button>
+              <button type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-bright text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Validate</span>
+              </button>
+              <button type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-bright text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Output</span>
+              </button>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Last: plan succeeded at 04:19:35</span>
+          </div>
+
+          <!-- Terminal Console with Plan Diff -->
+          <div class="rounded-md overflow-hidden border border-dark-outline-variant bg-gradient-to-b from-terminal-surface to-terminal-bg text-terminal-text">
+            <div class="px-gutter-md py-gutter-sm bg-terminal-surface border-b border-dark-outline-variant flex items-center justify-between">
+              <div class="flex items-center gap-gutter-md">
+                <div class="flex items-center gap-gutter-xs" aria-hidden="true">
+                  <span class="w-2.5 h-2.5 rounded-full bg-dark-outline"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-dark-outline"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-dark-outline"></span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">terraform plan</span>
+              </div>
+              <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-dark-outline-variant bg-dark-surface-container text-terminal-text hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Copy</span>
+              </button>
+            </div>
+            <pre class="p-gutter-lg font-mono text-mono-md leading-relaxed overflow-x-auto"><code class="text-terminal-green">  + user_account {
+      + keys     = [
+          + &#34;ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHBfSt3sSRVoygdKw7fWPHgN4Gg7hBh0n/H45Zi0kBRJ ankush@laptop&#34;,
+        ]
+      + password = (sensitive value)
+      + username = &#34;ankush&#34;
+    }
+
+  + memory {
+      + dedicated      = 2048
+      + floating       = 0
+      + keep_hugepages = false
+      + shared         = 0
+    }
+
+  + vga (known after apply)
+}</code>
+
+<span class="text-terminal-text font-semibold">Plan: 1 to add, 0 to change, 0 to destroy.</span></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>
+
+
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proxmox-IAC — Terraform Plan Console</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-orange': '#F66018',
+        'accent-amber': '#D97706',
+        'accent-blue': '#346EF6',
+        'accent-cyan': '#2192FD',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-bright': '#22C55E',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'terminal-bg': '#0F1012',
+        'terminal-surface': '#17191C',
+        'terminal-text': '#E5E7EB',
+        'terminal-green': '#4ADE80',
+        'light-primary': '#A33900',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CC4900',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#0051D5',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#316BF3',
+        'light-on-secondary-container': '#FFFFFF',
+        'light-tertiary': '#005DA8',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0076D2',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F7FC',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8FAFF',
+        'light-surface-dim': '#E2E9F5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#38485D',
+        'light-outline': '#68788F',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#FFB599',
+        'dark-primary': '#FFB599',
+        'dark-on-primary': '#5A1C00',
+        'dark-primary-container': '#F66018',
+        'dark-on-primary-container': '#2A2A2A',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#002A78',
+        'dark-secondary-container': '#0053DB',
+        'dark-on-secondary-container': '#FFFFFF',
+        'dark-tertiary': '#A4C9FF',
+        'dark-on-tertiary': '#00315D',
+        'dark-tertiary-container': '#2192FD',
+        'dark-on-tertiary-container': '#002141',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111214',
+        'dark-on-background': '#F1F3F5',
+        'dark-surface': '#16181B',
+        'dark-surface-dim': '#111214',
+        'dark-surface-bright': '#2C2F36',
+        'dark-surface-container-lowest': '#0D0E10',
+        'dark-surface-container-low': '#1C1E22',
+        'dark-surface-container': '#22252A',
+        'dark-surface-container-high': '#2A2D34',
+        'dark-surface-container-highest': '#32363E',
+        'dark-on-surface': '#F1F3F5',
+        'dark-surface-variant': '#262930',
+        'dark-on-surface-variant': '#A1A7B3',
+        'dark-outline': '#7E8490',
+        'dark-outline-variant': '#353942',
+        'dark-inverse-surface': '#E5E7EB',
+        'dark-inverse-on-surface': '#1C1E22',
+        'dark-inverse-primary': '#A73A00',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500;600&amp;family=Red+Hat+Text:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="min-h-[1024px] bg-gradient-to-br from-light-background via-light-surface to-light-surface-container-low text-light-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Gradient Accent Hairline -->
+    <div class="h-1 w-full bg-gradient-to-r from-light-primary via-accent-orange to-light-secondary"></div>
+
+    <!-- App Header Shell -->
+    <header class="sticky top-0 z-20 bg-gradient-to-r from-light-surface-bright via-light-surface-bright to-light-surface-container-low border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-gradient-to-br from-light-primary to-light-primary-container text-light-on-primary flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">dns</span>
+          </div>
+          <div class="flex flex-col">
+            <h1 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Proxmox-IAC</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Terraform control panel for Proxmox VE</p>
+          </div>
+        </div>
+
+        <nav aria-label="Cluster status and utilities" class="flex items-center gap-gutter-md">
+          <div class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full bg-gradient-to-r from-light-surface-container-low to-light-surface-bright border border-light-outline-variant">
+            <span class="w-2 h-2 rounded-full bg-success-bright"></span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Node <strong class="font-mono text-mono-sm font-semibold">pve</strong> online</span>
+          </div>
+          <a href="#proxmox-ui" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">open_in_new</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Proxmox UI</span>
+          </a>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant bg-light-surface-bright text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-section">
+      <!-- Pending Server Context Row -->
+      <section aria-label="Pending server change" class="rounded-lg bg-gradient-to-r from-light-surface-bright via-light-surface-bright to-light-surface-container-low border border-light-outline-variant shadow-sm px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-9 h-9 rounded bg-gradient-to-br from-light-surface-container-low to-light-surface-container border border-light-outline-variant text-light-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dns</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">ankush-web-1</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">VM ID 102</span>
+          </div>
+        </div>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container">
+          <span class="w-2 h-2 rounded-full bg-warning"></span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Not deployed</span>
+        </span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">10.0.2.21</span>
+        <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">ankush</span>
+        <div class="flex items-center gap-gutter-xs">
+          <span data-design-text-token="body-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm text-light-on-surface-variant tabular-nums">1 vCPU</span>
+          <span data-design-text-token="body-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm text-light-on-surface-variant tabular-nums">2 GB</span>
+          <span data-design-text-token="body-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm text-light-on-surface-variant tabular-nums">25 GB</span>
+        </div>
+        <span data-design-text-token="body-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant font-body text-body-sm text-light-on-surface">Set</span>
+      </section>
+
+      <!-- Terraform Execution Card (Plan Ready State) -->
+      <section data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-gradient-to-b from-light-surface-bright to-light-surface-container-low/40 border border-light-outline-variant shadow-sm overflow-hidden">
+        <header class="px-gutter-lg py-gutter-md bg-gradient-to-r from-light-surface-container-low/60 via-light-surface-bright to-light-surface-container-low/40 border-b border-light-outline-variant flex items-center gap-gutter-md">
+          <span class="w-9 h-9 rounded bg-gradient-to-br from-light-surface-container-low to-light-surface-container border border-light-outline-variant text-light-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+          </span>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Terraform</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Project: <span class="font-mono text-mono-sm text-light-on-surface">C:\Users\sanja\Desktop\Proxmox-IAC</span> · local state</p>
+          </div>
+        </header>
+
+        <!-- 3-Step Gradient Stepper (Plan Complete, Apply Ready) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-light-outline-variant border-b border-light-outline-variant bg-light-surface-container-lowest">
+          <div class="p-gutter-md flex items-center gap-gutter-md bg-gradient-to-r from-success-container/30 to-transparent">
+            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-on-success-container to-success text-on-success flex items-center justify-center font-label text-label-sm tabular-nums">1</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Configure</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">2 server(s) in config.yml</span>
+            </div>
+          </div>
+
+          <div class="p-gutter-md flex items-start gap-gutter-md bg-gradient-to-r from-success-container/30 to-transparent">
+            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-on-success-container to-success text-on-success flex items-center justify-center font-label text-label-sm tabular-nums shrink-0">2</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Plan</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Plan ready to apply</span>
+              <div class="flex flex-wrap items-center gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded bg-success-container text-on-success-container font-mono text-mono-sm tabular-nums">+1 add</span>
+                <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded bg-warning-container text-on-warning-container font-mono text-mono-sm tabular-nums">~0 change</span>
+                <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-error-container text-light-on-error-container font-mono text-mono-sm tabular-nums">-0 destroy</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-gutter-md flex items-center gap-gutter-md bg-gradient-to-r from-light-surface-container-low/70 to-transparent">
+            <span class="w-7 h-7 rounded-full bg-gradient-to-br from-light-primary to-light-primary-container text-light-on-primary flex items-center justify-center font-label text-label-sm tabular-nums">3</span>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Apply</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Ready: click Apply</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toolbar & Plan Output -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-md bg-light-surface-container-lowest">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-secondary to-light-tertiary-container text-light-on-secondary shadow-sm hover:opacity-95 transition-opacity duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Plan</span>
+              </button>
+
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-gradient-to-r from-light-primary to-light-primary-container text-light-on-primary shadow-sm hover:opacity-95 transition-opacity duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Apply</span>
+              </button>
+
+              <span class="h-6 w-px bg-light-outline-variant mx-gutter-xs" aria-hidden="true"></span>
+
+              <button type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-bright text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Init</span>
+              </button>
+              <button type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-bright text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Validate</span>
+              </button>
+              <button type="button" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-bright text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Output</span>
+              </button>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Last: plan succeeded at 04:19:35</span>
+          </div>
+
+          <!-- Terminal Console with Plan Diff -->
+          <div class="rounded-md overflow-hidden border border-dark-outline-variant bg-gradient-to-b from-terminal-surface to-terminal-bg text-terminal-text">
+            <div class="px-gutter-md py-gutter-sm bg-terminal-surface border-b border-dark-outline-variant flex items-center justify-between">
+              <div class="flex items-center gap-gutter-md">
+                <div class="flex items-center gap-gutter-xs" aria-hidden="true">
+                  <span class="w-2.5 h-2.5 rounded-full bg-dark-outline"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-dark-outline"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-dark-outline"></span>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">terraform plan</span>
+              </div>
+              <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-dark-outline-variant bg-dark-surface-container text-terminal-text hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm">Copy</span>
+              </button>
+            </div>
+            <pre class="p-gutter-lg font-mono text-mono-md leading-relaxed overflow-x-auto"><code class="text-terminal-green">  + user_account {
+      + keys     = [
+          + &#34;ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHBfSt3sSRVoygdKw7fWPHgN4Gg7hBh0n/H45Zi0kBRJ ankush@laptop&#34;,
+        ]
+      + password = (sensitive value)
+      + username = &#34;ankush&#34;
+    }
+
+  + memory {
+      + dedicated      = 2048
+      + floating       = 0
+      + keep_hugepages = false
+      + shared         = 0
+    }
+
+  + vga (known after apply)
+}</code>
+
+<span class="text-terminal-text font-semibold">Plan: 1 to add, 0 to change, 0 to destroy.</span></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>
+
+ye rahe design ke structure ki html files dark mode grey color ka hai esa bana do

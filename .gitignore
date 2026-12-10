@@ -1,4 +1,4 @@
-# Secrets
+﻿# Secrets
 terraform.tfvars
 *.auto.tfvars
 
@@ -12,8 +12,8 @@ crash.log
 # Large downloads
 downloads/
 
-# Dashboard lives in its own repo (proxomos-iac-dashboard), cloned into dashboard/
-dashboard/
+# Dashboard runtime files
+dashboard/.run/
 
 # Saved plans
 **/tfplan
