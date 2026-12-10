@@ -5,6 +5,10 @@ provider "registry.terraform.io/bpg/proxmox" {
   version     = "0.125.0"
   constraints = "~> 0.125"
   hashes = [
+    "h1:/7t6XxDiVUq/EV8nzT0bWT3rlxYD5mLG/sjFJJYugTM=",
+    "h1:V4NdbvOAVo5KCoyZRtnoNgYUF/Xye8WwsgJseq0FnxU=",
+    "h1:VoqXnuMrBMezz1mc+9XbFZKVsUp0t4ixrJlBZ4/Twn0=",
+    "h1:eQDmZC2+FJo1sUSWwYPGSuk/awR8Ki0mqyREKQeNNEE=",
     "h1:oEygfqL+zUV65LpmJ7HnA5ZgawHsh+iAYcAtXlgEl8o=",
     "zh:0b694ba57b7383da5f697e6db7f770a9e628ef30bbab44be8571ba39afb1efd5",
     "zh:0c8419028c83862531d085c1dfa5c941dc200dfcb9b88c3394f3a8fbcf9ccc7c",
@@ -28,6 +32,10 @@ provider "registry.terraform.io/hashicorp/random" {
   constraints = "~> 3.6"
   hashes = [
     "h1:4AN630toDK+4Is2MQcbGA37yR56nIEDPO0qv8ivZD2M=",
+    "h1:7uiStw0Rl9KOdX5UNMG/sp9nyadoD4LZekQTiYlYPhE=",
+    "h1:PYbnOqRuGn4c0/Ae1f7yOS/0zvmXNHFJRZjuF4KECnM=",
+    "h1:PlW+UZ4EElQF3NQwf41KQwavFujab3Czc51zu9dyVM8=",
+    "h1:g40qr7yDmIpaur4SsK5BcOda3HSo1RJ6zHVMqN4EJ+0=",
     "zh:05f4734c1f0be840b711b3eff259ebc5fca436784c728955b1678078466f48d7",
     "zh:0b91bf19371d012434eba1deeb6aab77158def9b39601dcbd94450b3974a2a26",
     "zh:0ee6eacd47ec00183d55d726a4b6c4ce951a199f944bf22f1aa58392ebdfa7a2",

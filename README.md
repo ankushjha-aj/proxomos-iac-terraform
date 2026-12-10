@@ -62,19 +62,45 @@ terraform destroy        # removes the server, template and image
 
 ## Dashboard (UI for config.yml + Terraform)
 
-The dashboard is a separate repo, **proxomos-iac-dashboard**. Clone it into this folder as `dashboard/` (git-ignored here):
+The dashboard is in the `dashboard/` folder of this repo.
 
-```powershell
-git clone https://github.com/<you>/proxomos-iac-dashboard.git dashboard
-```
+- **Windows:** double-click `dashboard\start-dashboard.bat`.
+- **Mac:** double-click `dashboard/start-dashboard.command` (see "Setup on a Mac" below).
 
-Then double-click `dashboard\start-dashboard.bat`. It opens **http://localhost:8790**. Keep its window open while you use the page.
+It opens **http://localhost:8790**. Keep its window open while you use the page.
 
-- **Servers table**: everything in `config.yml`, with live Proxmox status (running / stopped / not deployed).
-- **+ Add server / Edit / Delete**: a form for name (= hostname), VM ID, IP, user, CPU, RAM, disk and password. Values are checked before saving: unique name, VMID and IP, no reserved IPs, no disk shrink, and limits that fit the host. Saving writes `config.yml`; the password goes into `terraform.tfvars` (blank = keep current, or random for a new server).
+- **Servers table**: everything in `config.yml`, with live Proxmox status (running / stopped / not deployed). Click a row for **server details**: live uptime, CPU, memory and network, all settings, the SSH command, and **Show password** (the one you set, or Terraform's random one; hidden again after 30 s).
+- **+ Add server / Edit / Delete**: a form for name (= hostname), VM ID, IP, user, CPU, RAM, disk and password. Values are checked before saving: unique name, VMID and IP, no reserved IPs, no disk shrink, and limits that fit the host. Saving writes `config.yml`; the password goes into `terraform.tfvars` (blank = keep current, or random for a new server). **Save & Plan** and **Apply** also work right inside the form.
 - **Init / Validate / Plan / Apply / Output**: run Terraform with live, colour-coded output. **Apply** is enabled only after a successful Plan with changes, and only while the config is unchanged since that Plan, so you always apply exactly what you reviewed. It asks for confirmation and warns when the plan destroys anything.
 - Local only: bound to `localhost`; every change needs a session token from the page.
-- Runs on built-in Windows PowerShell: no Python or Node needed.
+- Runs on Windows PowerShell 5.1 (built in) or PowerShell 7 on Mac/Linux: no Python or Node needed.
+
+## Setup on a Mac
+
+1. Install the tools (with [Homebrew](https://brew.sh)):
+   ```bash
+   brew install git hashicorp/tap/terraform
+   brew install --cask powershell
+   ```
+2. Get the code:
+   ```bash
+   git clone https://github.com/ankushjha-aj/proxomos-iac-terraform.git ~/Proxomos-IAC
+   cd ~/Proxomos-IAC
+   ```
+3. Create the secrets file (it is never in git): `cp terraform/terraform.tfvars.example terraform/terraform.tfvars`, then fill in
+   `pve_endpoint` (the Proxmox address, e.g. `https://192.168.1.50:8006/`), `pve_api_token` and `vm_passwords`.
+   Copy the old `terraform.tfvars` from the Windows laptop instead if you have it.
+4. Terraform state: to keep managing the **same** VMs, copy `terraform/state/terraform.tfstate` from the Windows laptop
+   to the same place on the Mac. Without it, Terraform does not know the existing VMs and would try to create them again.
+5. SSH key: Terraform puts `~/.ssh/id_ed25519.pub` into every VM. Create one if you have none: `ssh-keygen -t ed25519`.
+6. Run:
+   ```bash
+   cd terraform && terraform init && terraform plan     # should say "No changes" if state was copied
+   cd ../dashboard && chmod +x start-dashboard.command && ./start-dashboard.command
+   ```
+
+The Mac must be able to reach Proxmox over the network. Proxmox itself needs an x86 machine (a server, a PC, or
+VirtualBox on an Intel PC); it does not run on an Apple Silicon Mac.
 
 ## Notes
 

@@ -11,7 +11,7 @@ if (-not $ProjectDir) { $ProjectDir = Split-Path -Parent $Here }
 $Root = (Resolve-Path $ProjectDir).Path
 if (-not (Test-Path (Join-Path $Root 'config.yml')) -or -not (Test-Path (Join-Path $Root 'terraform'))) {
   Write-Host "  Terraform project not found at '$Root' (needs config.yml and terraform\)." -ForegroundColor Red
-  Write-Host '  Run with: start-dashboard.bat -ProjectDir C:\path\to\proxomos-iac-terraform'
+  Write-Host '  Run with: start-dashboard.bat -ProjectDir C:\path\to\proxomos-iac-terraform   (Mac: ./start-dashboard.command -ProjectDir ~/path/to/project)'
   exit 1
 }
 $TfDir    = Join-Path $Root 'terraform'
@@ -22,6 +22,10 @@ $RunDir   = Join-Path $Here '.run'
 $LogPath  = Join-Path $RunDir 'job.log'
 $PlanFile = Join-Path $TfDir 'tfplan'
 New-Item -ItemType Directory -Force $RunDir | Out-Null
+
+# Windows PowerShell 5.1 or PowerShell 7 on Windows / macOS / Linux.
+$OnWindows = ($PSVersionTable.PSVersion.Major -lt 6) -or $IsWindows
+$Curl = if ($OnWindows) { 'curl.exe' } else { 'curl' }
 
 $Utf8  = New-Object Text.UTF8Encoding $false
 $Token = [guid]::NewGuid().ToString('N')   # required on every POST (blocks other websites)
@@ -195,7 +199,13 @@ function Start-TfJob([string]$action) {
   $tfArgs = $Actions[$action]
   $script:JobSeq++
   [IO.File]::WriteAllText($LogPath, "> terraform $tfArgs`r`n`r`n", $Utf8)
-  $psi = New-Object Diagnostics.ProcessStartInfo 'cmd.exe', ('/c terraform ' + $tfArgs + ' >> "' + $LogPath + '" 2>&1')
+  if ($OnWindows) {
+    $psi = New-Object Diagnostics.ProcessStartInfo 'cmd.exe', ('/c terraform ' + $tfArgs + ' >> "' + $LogPath + '" 2>&1')
+  } else {
+    $psi = New-Object Diagnostics.ProcessStartInfo '/bin/sh'
+    $psi.ArgumentList.Add('-c')
+    $psi.ArgumentList.Add('terraform ' + $tfArgs + " >> '" + $LogPath.Replace("'", "'\''") + "' 2>&1")
+  }
   $psi.WorkingDirectory = $TfDir
   $psi.UseShellExecute = $false
   $psi.CreateNoWindow = $true
@@ -233,9 +243,9 @@ function Get-PveStatus {
     $ep = Get-TfvarString $t 'pve_endpoint'; if (-not $ep) { $ep = 'https://localhost:8006/' }; $ep = $ep.TrimEnd('/')
     $node = Get-TfvarString $t 'pve_node'; if (-not $node) { $node = 'pve' }
     $h = "Authorization: PVEAPIToken=$tok"
-    $vms = (curl.exe -sk -m 5 -H $h "$ep/api2/json/nodes/$node/qemu" | ConvertFrom-Json).data
-    $st  = (curl.exe -sk -m 5 -H $h "$ep/api2/json/nodes/$node/status" | ConvertFrom-Json).data
-    $ds  = (curl.exe -sk -m 5 -H $h "$ep/api2/json/nodes/$node/storage/local-lvm/status" | ConvertFrom-Json).data
+    $vms = (& $Curl -sk -m 5 -H $h "$ep/api2/json/nodes/$node/qemu" | ConvertFrom-Json).data
+    $st  = (& $Curl -sk -m 5 -H $h "$ep/api2/json/nodes/$node/status" | ConvertFrom-Json).data
+    $ds  = (& $Curl -sk -m 5 -H $h "$ep/api2/json/nodes/$node/storage/local-lvm/status" | ConvertFrom-Json).data
     @{
       online   = $true
       node     = $node
@@ -344,7 +354,7 @@ function Get-ServerPassword($b) {
   if (-not ((Read-Config).servers | Where-Object { $_.name -eq $name })) { return @{ error = "No server named '$name' in config.yml." } }
   $pw = Read-Passwords
   if ($pw.Contains($name)) { return @{ ok = $true; password = $pw[$name]; source = 'tfvars' } }
-  $statePath = Join-Path $TfDir 'state\terraform.tfstate'
+  $statePath = Join-Path (Join-Path $TfDir 'state') 'terraform.tfstate'
   if (Test-Path $statePath) {
     $st = [IO.File]::ReadAllText($statePath, $Utf8) | ConvertFrom-Json
     foreach ($r in $st.resources) {
@@ -400,7 +410,11 @@ Write-Host ''
 Write-Host "  Proxomos-IAC dashboard running at  http://localhost:$Port" -ForegroundColor Green
 Write-Host '  Keep this window open. Press Ctrl+C (or close it) to stop.'
 Write-Host ''
-if (-not $NoBrowser) { Start-Process "http://localhost:$Port/" }
+if (-not $NoBrowser) {
+  if ($IsMacOS) { & open "http://localhost:$Port/" }
+  elseif ($IsLinux) { & xdg-open "http://localhost:$Port/" 2>$null }
+  else { Start-Process "http://localhost:$Port/" }
+}
 try {
   while ($listener.IsListening) {
     $task = $listener.GetContextAsync()

@@ -2,7 +2,7 @@
 
 A local web UI for the [proxomos-iac-terraform](../) project. It lets you add, edit and delete servers in `config.yml` and run Terraform (init, validate, plan, apply, output) from the browser, with live output.
 
-It runs on the built-in **Windows PowerShell 5.1**, so no Python, Node or other installs are needed.
+It runs on the built-in **Windows PowerShell 5.1**, or on **PowerShell 7** on a Mac or Linux, so no Python, Node or other installs are needed.
 
 ## Features
 
@@ -19,26 +19,18 @@ It runs on the built-in **Windows PowerShell 5.1**, so no Python, Node or other 
 
 ## Setup
 
-The dashboard expects the Terraform project (the folder with `config.yml` and `terraform/`).
-
-**Option A**: clone it as `dashboard/` inside the Terraform repo (that folder is git-ignored there):
-
-```powershell
-git clone https://github.com/<you>/proxomos-iac-terraform.git Proxomos-IAC
-cd Proxomos-IAC
-git clone https://github.com/<you>/proxomos-iac-dashboard.git dashboard
-```
-
-**Option B**: keep it anywhere and point it at the project:
-
-```powershell
-start-dashboard.bat -ProjectDir C:\path\to\Proxomos-IAC
-# or set it once:  setx PROXOMOS_IAC_DIR C:\path\to\Proxomos-IAC
-```
+The dashboard is the `dashboard/` folder of the **proxomos-iac-terraform** repo and uses the project one level up
+(the folder with `config.yml` and `terraform/`). To use another project folder, pass `-ProjectDir <path>`
+or set the `PROXOMOS_IAC_DIR` environment variable.
 
 ## Run
 
-Double-click `start-dashboard.bat`. It opens **http://localhost:8790**; keep its window open while you use the page.
+- **Windows**: double-click `start-dashboard.bat` (uses the built-in Windows PowerShell 5.1).
+- **Mac / Linux**: install PowerShell 7 and Terraform (`brew install --cask powershell` and `brew install hashicorp/tap/terraform`),
+  then double-click `start-dashboard.command`, or run `./start-dashboard.command`. If macOS blocks it the first time,
+  right-click it, choose **Open**, then **Open** again.
+
+It opens **http://localhost:8790**; keep its window open while you use the page.
 
 Options: `-Port 8791` (another port), `-NoBrowser`, `-ProjectDir <path>`.
 
@@ -54,4 +46,5 @@ Options: `-Port 8791` (another port), `-NoBrowser`, `-ProjectDir <path>`.
 |---|---|
 | `server.ps1` | Local HTTP API: reads and writes `config.yml` and passwords, runs Terraform, reads Proxmox status through the API token |
 | `index.html` | The single-page UI |
-| `start-dashboard.bat` | Double-click launcher |
+| `start-dashboard.bat` | Double-click launcher (Windows) |
+| `start-dashboard.command` | Double-click launcher (Mac / Linux, needs PowerShell 7) |
