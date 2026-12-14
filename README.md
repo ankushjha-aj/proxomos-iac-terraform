@@ -25,6 +25,7 @@ Ubuntu 24.04 minimal cloud image ──► Template (VMID 9000) ──► one VM
 | `versions.tf` | Terraform and provider versions; local backend |
 | `providers.tf` | Proxmox API endpoint and token |
 | `variables.tf` | Every tunable value, with defaults |
+| `locals.tf` | Per-architecture settings (amd64 / arm64): Ubuntu image, machine, BIOS, CPU type |
 | `image.tf` | Proxmox downloads and checksums the Ubuntu cloud image |
 | `template.tf` | Reusable Ubuntu template built from the image |
 | `../config.yml` | **The server list**: name (= hostname), VMID, IP, username, CPU, RAM, disk |
@@ -80,7 +81,7 @@ It opens **http://localhost:8790**. Keep its window open while you use the page.
 1. Install the tools (with [Homebrew](https://brew.sh)):
    ```bash
    brew install git hashicorp/tap/terraform
-   brew install --cask powershell
+   brew install powershell        # a formula now, no longer a cask
    ```
 2. Get the code:
    ```bash
@@ -99,8 +100,46 @@ It opens **http://localhost:8790**. Keep its window open while you use the page.
    cd ../dashboard && chmod +x start-dashboard.command && ./start-dashboard.command
    ```
 
-The Mac must be able to reach Proxmox over the network. Proxmox itself needs an x86 machine (a server, a PC, or
-VirtualBox on an Intel PC); it does not run on an Apple Silicon Mac.
+The Mac must be able to reach Proxmox over the network: either an x86 Proxmox on another machine, or Proxmox for arm64
+in UTM on the Mac itself (next section).
+
+## Proxmox on an Apple Silicon Mac (UTM)
+
+The x86 Proxmox ISO does not boot on an Apple Silicon Mac, and VirtualBox there runs only ARM guests. Use the official
+**Proxmox VE for arm64** ISO in [UTM](https://mac.getutm.app) instead. M1/M2 chips have no nested virtualisation, so
+Proxmox gets no `/dev/kvm` and its VMs run in software emulation: slower, but fine for a lab (an Ubuntu VM boots in
+about 90 s). Tested on a MacBook Air M2, 16 GB, macOS 26.
+
+| Layer | Details |
+|---|---|
+| UTM VM `Proxmox-ARM64` | QEMU backend, aarch64 `virt`, 4 vCPU, 6 GB RAM, 64 GB VirtIO disk, **Shared** network |
+| Proxmox VE 9.3 (arm64) | `https://192.168.64.10:8006`, node `pve`, `ssh root@192.168.64.10` |
+| Servers | On UTM's shared network `192.168.64.0/24`, gateway/DNS `192.168.64.1`: `ssh ankush@192.168.64.20`, no jump host |
+
+1. `brew install --cask utm`, then download `proxmox-ve_9.3-1-arm64.iso` from https://www.proxmox.com/en/downloads
+   and check its SHA256 against the published one (`a09facb3…0a8de`). If the official server is slow, use a mirror
+   (e.g. `mirrors.tuna.tsinghua.edu.cn/proxmox/iso/`); the checksum proves the file is identical.
+2. Create the UTM VM above (Virtualize > Linux, or UTM's AppleScript), attach the ISO and **add a display** if you want
+   to use the graphical installer. Install with filesystem **ext4** on the VirtIO disk, hostname `pve.<domain>`,
+   IP `192.168.64.10/24`, gateway and DNS `192.168.64.1`. Then remove the ISO from the VM.
+3. On Proxmox (as root): allow cloud-image imports, then create the Terraform user, role and token:
+   ```bash
+   pvesm set local --content iso,vztmpl,backup,import
+   pveum role add TerraformProv -privs "Datastore.Allocate Datastore.AllocateSpace Datastore.AllocateTemplate Datastore.Audit Pool.Allocate SDN.Use Sys.Audit Sys.Console Sys.Modify VM.Allocate VM.Audit VM.Clone VM.Config.CDROM VM.Config.Cloudinit VM.Config.CPU VM.Config.Disk VM.Config.HWType VM.Config.Memory VM.Config.Network VM.Config.Options VM.Migrate VM.PowerMgmt VM.GuestAgent.Audit"
+   pveum user add terraform@pve
+   pveum aclmod / -user terraform@pve -role TerraformProv
+   pveum user token add terraform@pve tf --privsep 0     # put "terraform@pve!tf=<secret>" in pve_api_token
+   ```
+4. In `terraform/terraform.tfvars` set `pve_endpoint = "https://192.168.64.10:8006/"` and the arm64 block shown in
+   `terraform.tfvars.example` (`vm_arch = "arm64"`, `kvm = false`, `ssh_jump = ""`, `dns_servers`). In `config.yml`
+   use gateway `192.168.64.1` and server IPs from `192.168.64.20` up.
+5. `terraform init && terraform apply`, as in the demo above.
+
+What `vm_arch = "arm64"` and `kvm = false` change (see `terraform/locals.tf`): the arm64 Ubuntu image, machine `virt`
+with UEFI (`ovmf` + an EFI disk), CPU type `max` instead of `host`, and `terraform_data.template_no_kvm`, which sets
+`kvm: 0` on the template through the API (the provider has no such setting) so every clone starts without KVM.
+
+Proxmox runs only while UTM runs the VM: start it with `utmctl start Proxmox-ARM64` before using Terraform or the dashboard.
 
 ## Notes
 

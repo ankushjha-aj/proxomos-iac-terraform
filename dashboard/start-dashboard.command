@@ -1,10 +1,10 @@
 #!/bin/bash
 # Proxomos-IAC dashboard launcher for macOS / Linux.
-# Needs PowerShell 7 (brew install --cask powershell) and Terraform (brew install hashicorp/tap/terraform).
+# Needs PowerShell 7 (brew install powershell) and Terraform (brew install hashicorp/tap/terraform).
 # Double-click this file in Finder, or run:  ./start-dashboard.command [-Port 8791] [-ProjectDir ~/path]
 cd "$(dirname "$0")" || exit 1
 if ! command -v pwsh >/dev/null 2>&1; then
-  echo "PowerShell 7 (pwsh) is not installed. Install it with:  brew install --cask powershell"
+  echo "PowerShell 7 (pwsh) is not installed. Install it with:  brew install powershell"
   read -r -p "Press Enter to close..." _
   exit 1
 fi

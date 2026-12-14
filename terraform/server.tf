@@ -29,12 +29,19 @@ resource "proxmox_virtual_environment_vm" "server" {
     full  = false
   }
 
+  # Must match the template: the provider would otherwise reset BIOS to SeaBIOS.
+  machine = local.machine
+  bios    = local.bios
+
   started = true
   on_boot = true
 
+  # Without KVM the template must be switched to software emulation before any clone starts.
+  depends_on = [terraform_data.template_no_kvm]
+
   cpu {
     cores = each.value.cpu
-    type  = "host"
+    type  = local.cpu_type
   }
 
   memory {

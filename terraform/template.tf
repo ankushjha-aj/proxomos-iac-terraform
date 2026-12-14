@@ -9,12 +9,13 @@ resource "proxmox_virtual_environment_vm" "ubuntu_template" {
   template = true
   started  = false
 
-  machine       = "q35"
+  machine       = local.machine
+  bios          = local.bios
   scsi_hardware = "virtio-scsi-single"
 
   cpu {
     cores = 1
-    type  = "host"
+    type  = local.cpu_type
   }
 
   memory {
@@ -23,6 +24,16 @@ resource "proxmox_virtual_environment_vm" "ubuntu_template" {
 
   agent {
     enabled = false
+  }
+
+  # UEFI variables disk, needed for OVMF/AAVMF (arm64).
+  dynamic "efi_disk" {
+    for_each = local.arm64 ? [1] : []
+    content {
+      datastore_id      = var.vm_datastore
+      type              = "4m"
+      pre_enrolled_keys = false
+    }
   }
 
   disk {
@@ -52,5 +63,23 @@ resource "proxmox_virtual_environment_vm" "ubuntu_template" {
 
   vga {
     type = "serial0"
+  }
+}
+
+# The bpg provider has no "kvm" setting, so on a Proxmox host without /dev/kvm
+# (e.g. Proxmox in UTM on an M1/M2 Mac) turn KVM off on the template through the API.
+# Clones inherit it. Needs only VM.Config.HWType, which the TerraformProv role has.
+resource "terraform_data" "template_no_kvm" {
+  count            = var.kvm ? 0 : 1
+  triggers_replace = [proxmox_virtual_environment_vm.ubuntu_template.id]
+
+  provisioner "local-exec" {
+    command = "curl -fsSk -X PUT -H \"Authorization: PVEAPIToken=$PVE_TOKEN\" --data-urlencode kvm=0 \"$PVE_URL/api2/json/nodes/$PVE_NODE/qemu/$VM_ID/config\" >/dev/null"
+    environment = {
+      PVE_TOKEN = var.pve_api_token
+      PVE_URL   = trimsuffix(var.pve_endpoint, "/")
+      PVE_NODE  = var.pve_node
+      VM_ID     = proxmox_virtual_environment_vm.ubuntu_template.vm_id
+    }
   }
 }

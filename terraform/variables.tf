@@ -35,17 +35,36 @@ variable "bridge" {
   default     = "vmbr0"
 }
 
-# ---------- Ubuntu cloud image / template ----------
-variable "ubuntu_image_url" {
-  description = "Ubuntu 24.04 minimal cloud image (pinned release)"
+# ---------- Proxmox host type ----------
+variable "vm_arch" {
+  description = "CPU architecture of the Proxmox host and its VMs: amd64 (x86 PC / VirtualBox lab) or arm64 (Proxmox VE for arm64, e.g. in UTM on an Apple Silicon Mac)"
   type        = string
-  default     = "https://cloud-images.ubuntu.com/minimal/releases/noble/release-20261203/ubuntu-24.04-minimal-cloudimg-amd64.img"
+  default     = "amd64"
+
+  validation {
+    condition     = contains(["amd64", "arm64"], var.vm_arch)
+    error_message = "vm_arch must be \"amd64\" or \"arm64\"."
+  }
+}
+
+variable "kvm" {
+  description = "Hardware virtualisation inside Proxmox. Set false when the Proxmox host has no /dev/kvm (e.g. Proxmox in UTM on an M1/M2 Mac): VMs then run in software emulation, which is slow."
+  type        = bool
+  default     = true
+}
+
+# ---------- Ubuntu cloud image / template ----------
+# Leave both null to use the pinned image for var.vm_arch (see locals.tf).
+variable "ubuntu_image_url" {
+  description = "Override: Ubuntu cloud image URL"
+  type        = string
+  default     = null
 }
 
 variable "ubuntu_image_sha256" {
-  description = "Official SHA256 of the image above"
+  description = "Override: official SHA256 of ubuntu_image_url"
   type        = string
-  default     = "104057a8e744fa36b713544e6b8e73dc7af2ecbfd4fc24914b518b708906041d"
+  default     = null
 }
 
 variable "template_vm_id" {
@@ -64,6 +83,12 @@ variable "vm_passwords" {
 variable "dns_servers" {
   type    = list(string)
   default = ["10.0.2.3", "8.8.8.8"]
+}
+
+variable "ssh_jump" {
+  description = "SSH jump host for reaching the servers, used in the ssh command shown by outputs and the dashboard. Empty = connect directly (e.g. UTM shared network)."
+  type        = string
+  default     = "root@127.0.0.1:2222" # VirtualBox NAT lab
 }
 
 variable "ssh_public_key_path" {
