@@ -13,7 +13,7 @@ output "servers" {
       cpu       = s.cpu
       memory_mb = s.memory_mb
       disk_gb   = s.disk_gb
-      ssh       = "ssh -J root@127.0.0.1:2222 ${s.username}@${split("/", s.ip)[0]}"
+      ssh       = "${local.ssh_prefix} ${s.username}@${split("/", s.ip)[0]}"
     }
   }
 }

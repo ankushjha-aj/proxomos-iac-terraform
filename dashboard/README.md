@@ -26,7 +26,7 @@ or set the `PROXOMOS_IAC_DIR` environment variable.
 ## Run
 
 - **Windows**: double-click `start-dashboard.bat` (uses the built-in Windows PowerShell 5.1).
-- **Mac / Linux**: install PowerShell 7 and Terraform (`brew install --cask powershell` and `brew install hashicorp/tap/terraform`),
+- **Mac / Linux**: install PowerShell 7 and Terraform (`brew install powershell` and `brew install hashicorp/tap/terraform`),
   then double-click `start-dashboard.command`, or run `./start-dashboard.command`. If macOS blocks it the first time,
   right-click it, choose **Open**, then **Open** again.
 

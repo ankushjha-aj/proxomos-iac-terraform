@@ -8,7 +8,7 @@
 #  name   -> Proxmox VM name AND the server's hostname
 #            (lowercase letters, digits and "-" only, must be unique)
 #  vm_id  -> Proxmox VM ID, must be unique (e.g. 101, 102, 103 ...)
-#  ip     -> static IP in CIDR form, must be unique (10.0.2.20/24, 10.0.2.21/24 ...)
+#  ip     -> static IP in CIDR form, must be unique (192.168.64.20/24, 192.168.64.21/24 ...)
 #
 #  Passwords are NOT stored here. Set them in terraform/terraform.tfvars:
 #    vm_passwords = { "<server name>" = "<password>" }
@@ -22,31 +22,15 @@ defaults:
   cpu: 1          # vCPU cores
   memory_mb: 1024 # RAM in MB
   disk_gb: 10     # disk size in GB
-  gateway: 10.0.2.2
+  gateway: 192.168.64.1 # UTM shared network (VirtualBox lab: 10.0.2.2)
   tags: [terraform, ubuntu]
 
-servers:
-  - name: ankush-web-1
-    vm_id: 101
-    ip: 10.0.2.20/24
-    username: ankush
-    cpu: 1
-    memory_mb: 1024
-    disk_gb: 40
-
-  - name: ankush-web-2
-    vm_id: 102
-    ip: 10.0.2.21/24
-    username: ankush
-    cpu: 1
-    memory_mb: 1024
-    disk_gb: 10
-
+servers: []
   # Example: copy-paste the block above and edit it, like this
   # (or use the dashboard: dashboard\start-dashboard.bat):
   # - name: ankush-web-01
   #   vm_id: 102
-  #   ip: 10.0.2.21/24
+  #   ip: 192.168.64.22/24
   #   username: ankush
   #   cpu: 2
   #   memory_mb: 2048

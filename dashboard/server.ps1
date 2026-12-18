@@ -94,7 +94,7 @@ function Write-Config($servers) {
   foreach ($l in @(
       '  # Example: copy-paste the block above and edit it, like this',
       '  # (or use the dashboard: dashboard\start-dashboard.bat):',
-      '  # - name: ankush-web-01', '  #   vm_id: 102', '  #   ip: 10.0.2.21/24', '  #   username: ankush',
+      '  # - name: ankush-web-01', '  #   vm_id: 102', '  #   ip: 192.168.64.22/24', '  #   username: ankush',
       '  #   cpu: 2', '  #   memory_mb: 2048', '  #   disk_gb: 20')) { $out.Add($l) }
   [IO.File]::WriteAllText($CfgPath, (($out -join "`n").TrimEnd() + "`n"), $Utf8)
 }
@@ -139,7 +139,7 @@ function ConvertTo-Int($v, [string]$label, [ref]$errs) {
   return $n
 }
 
-function Test-Server($s, $orig, $servers) {
+function Test-Server($s, $orig, $servers, $defaults) {
   $e = @()
   if ($s.name -notmatch '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$') { $e += 'Name: lowercase letters, digits and "-" only (no spaces, max 63, cannot start/end with "-"). It becomes the hostname.' }
   if ($s.username -notmatch '^[a-z_][a-z0-9_-]{0,31}$' -or $s.username -eq 'root') { $e += 'Username: lowercase Linux user name, not "root".' }
@@ -153,8 +153,18 @@ function Test-Server($s, $orig, $servers) {
     $oct = 1..4 | ForEach-Object { [int]$Matches[$_] }
     $ipOk = (@($oct | Where-Object { $_ -gt 255 }).Count -eq 0) -and [int]$Matches[5] -ge 8 -and [int]$Matches[5] -le 30
   }
-  if (-not $ipOk) { $e += 'IP must look like 10.0.2.21/24.' }
-  elseif ($s.ip -match '^10\.0\.2\.(0|1|2|3|15|255)/') { $e += 'IP is reserved (10.0.2.2 gateway, .3 DNS, .15 Proxmox host).' }
+  if (-not $ipOk) { $e += 'IP must look like 192.168.64.21/24 (address/prefix).' }
+  else {
+    # Reserved: network and broadcast addresses, the gateway, and the Proxmox host itself.
+    $addr = ($s.ip -split '/')[0]; $last = [int](($addr -split '\.')[3])
+    $gw = [string]$defaults.gateway
+    $pveHost = ''; $ep = Get-TfvarString (Read-Tfvars) 'pve_endpoint'
+    if ($ep -match '^https?://([0-9.]+)[:/]') { $pveHost = $Matches[1] }
+    if ($last -eq 0 -or $last -eq 255) { $e += "IP $addr is a network or broadcast address." }
+    elseif ($gw -and $addr -eq $gw) { $e += "IP $addr is the gateway." }
+    elseif ($pveHost -and $addr -eq $pveHost) { $e += "IP $addr is the Proxmox host." }
+    elseif ($gw -and ((($addr -split '\.')[0..2]) -join '.') -ne ((($gw -split '\.')[0..2]) -join '.')) { $e += "IP must be in the gateway's network ($((($gw -split '\.')[0..2]) -join '.').x)." }
+  }
   foreach ($o in $servers) {
     if ($orig -and $o.name -eq $orig) { continue }
     if ($o.name -eq $s.name) { $e += "Name '$($s.name)' is already used." }
@@ -292,6 +302,7 @@ function Get-State {
     job = $j
     plan = @{ state = (Get-PlanState); summary = $summary }
     initialized = (Test-Path (Join-Path $TfDir '.terraform'))
+    ssh_jump = $(if ($null -ne ($j2 = Get-TfvarString (Read-Tfvars) 'ssh_jump')) { $j2 } else { 'root@127.0.0.1:2222' })
     project = $Root
   }
 }
@@ -314,7 +325,7 @@ function Save-Server($b) {
   if ($s.ip -and $s.ip -notmatch '/') { $s.ip = $s.ip + '/24' }
   $check = [pscustomobject]@{} ; foreach ($k in $s.Keys) { $check | Add-Member $k $s[$k] }
   $check | Add-Member password ([string]$b.password)
-  $errs += Test-Server $check $orig $cfg.servers
+  $errs += Test-Server $check $orig $cfg.servers $cfg.defaults
   if ($errs.Count) { return @{ ok = $false; errors = $errs } }
 
   $servers = New-Object Collections.ArrayList

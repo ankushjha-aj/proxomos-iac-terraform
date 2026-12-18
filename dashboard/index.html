@@ -426,7 +426,7 @@
           <input class="input mono" name="name" required placeholder="ankush-web-01" pattern="[a-z0-9]([a-z0-9-]*[a-z0-9])?" maxlength="63"></label>
         <div class="grid2">
           <label class="f">VM ID<input class="input mono" name="vm_id" type="number" min="100" required></label>
-          <label class="f">IP address<input class="input mono" name="ip" required placeholder="10.0.2.21/24"></label>
+          <label class="f">IP address<input class="input mono" name="ip" required placeholder="192.168.64.21/24"></label>
         </div>
       </fieldset>
       <fieldset>
@@ -571,7 +571,7 @@ function renderRows() {
     </tr>`).join("");
 }
 
-const sshCmd = s => `ssh -J root@127.0.0.1:2222 ${s.username}@${ipOf(s)}`;
+const sshCmd = s => `ssh ${S && S.ssh_jump ? `-J ${S.ssh_jump} ` : ""}${s.username}@${ipOf(s)}`;
 async function copySsh(name) {
   const s = S.servers.find(x => x.name === name); if (!s) return;
   const cmd = sshCmd(s);
@@ -690,11 +690,13 @@ $("#dDelete").onclick = () => deleteServer(detailName);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("detail-open")) closeDetail(); });
 
 /* ---------- drawer form ---------- */
+// First three octets of the server network, from the gateway in config.yml defaults.
+function netPrefix() { const g = String((S.defaults || {}).gateway || "192.168.64.1").split("."); return g.slice(0, 3).join("."); }
 function nextFree() {
   const ids = S.servers.map(s => +s.vm_id), oct = S.servers.map(s => +ipOf(s).split(".")[3]);
   let id = 101; while (ids.includes(id)) id++;
   let o = 20; while (oct.includes(o)) o++;
-  return { vm_id: id, ip: `10.0.2.${o}/24` };
+  return { vm_id: id, ip: `${netPrefix()}.${o}/24` };
 }
 function syncPresets() {
   const f = $("#form");
@@ -709,6 +711,7 @@ function openForm(name) {
   const s = name ? S.servers.find(x => x.name === name)
                  : { name: "", ...nextFree(), username: d.username || "ankush", cpu: d.cpu || 1, memory_mb: d.memory_mb || 1024, disk_gb: d.disk_gb || 10 };
   FIELDS.forEach(k => { f[k].value = s[k] ?? ""; f[k].classList.remove("bad"); });
+  f.ip.placeholder = `${netPrefix()}.21/24`;
   f.password.value = ""; f.password.type = "password"; $("#pwToggle").textContent = "Show";
   f.password.placeholder = name && s.password_set ? "•••••• (unchanged)" : "Leave blank for random";
   $("#pwHelp").textContent = name && s.password_set ? "Leave blank to keep the current password." : "Blank = Terraform generates a random password.";
