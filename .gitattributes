@@ -1,4 +1,0 @@
-# Keep shell scripts LF (they break on Mac/Linux with CRLF) and Windows scripts CRLF
-*.command text eol=lf
-*.sh text eol=lf
-*.bat text eol=crlf
