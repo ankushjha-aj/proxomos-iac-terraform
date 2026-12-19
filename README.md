@@ -1,4 +1,4 @@
-# Proxomos-IAC
+# Proxomos-IAC: Mac lab
 
 Create, change and delete Ubuntu servers on a local **Proxmox VE** lab with **Terraform**, from one simple file (`config.yml`) or from a small web dashboard.
 
@@ -10,6 +10,10 @@ You describe the servers you want (name, VM ID, IP, user, CPU, RAM, disk). Terra
 
 Run `terraform apply` after each change.
 
+> **Branches.** This is the `mac` branch: Proxmox VE for arm64 in UTM on an Apple Silicon Mac.
+> For Proxmox (x86) in VirtualBox on a Windows laptop, use the `windows` branch.
+> Cut work branches from the branch of your lab and merge back into it. `main` stays empty.
+
 ![Dashboard](docs/dashboard-screens-new/01-overview-servers.png)
 
 ---
@@ -17,7 +21,7 @@ Run `terraform apply` after each change.
 ## Contents
 
 1. [How it works](#how-it-works)
-2. [The two lab setups](#the-two-lab-setups)
+2. [The lab](#the-lab)
 3. [Repository layout](#repository-layout)
 4. [Prerequisites](#prerequisites)
 5. [Setup, step by step](#setup-step-by-step)
@@ -32,23 +36,28 @@ Run `terraform apply` after each change.
 
 ```
  config.yml  ─┐
- (servers)    │                      Proxmox VE (API on :8006)
+ (servers)    │                      Proxmox VE arm64 (API on :8006)
               ├──►  Terraform  ──►  ┌───────────────────────────────────────────────────────────┐
- terraform.   │    (bpg/proxmox)    │ 1. Image     Ubuntu 24.04 minimal cloud image,              │
+ terraform.   │    (bpg/proxmox)    │ 1. Image     Ubuntu 24.04 minimal cloud image (arm64),      │
  tfvars ──────┘                     │              downloaded by Proxmox, SHA256-checked          │
- (API token,                        │ 2. Template  VMID 9000, built once from the image           │
-  passwords)                        │ 3. Servers   one linked clone per config.yml entry,          │
-                                    │              set up on first boot by cloud-init             │
-        ▲                           │              (hostname, user, password, SSH key, IP, DNS)    │
-        │                           └───────────────────────────────────────────────────────────┘
-   Dashboard (localhost:8790)
+ (API token,                        │ 2. Template  VMID 9000, built once from the image,          │
+  passwords)                        │              switched to software emulation (kvm: 0)       │
+                                    │ 3. Servers   one linked clone per config.yml entry,          │
+        ▲                           │              set up on first boot by cloud-init             │
+        │                           │              (hostname, user, password, SSH key, IP, DNS)    │
+   Dashboard (localhost:8790)       └───────────────────────────────────────────────────────────┘
    edits config.yml and passwords, runs Terraform
 ```
 
 When you run `terraform apply`:
 
-1. **Image.** Proxmox downloads the Ubuntu 24.04 *minimal* cloud image and checks its SHA256. This happens only on the first run.
-2. **Template.** Terraform builds a template VM (VMID 9000) from the image once. It uses virtio-scsi, a cloud-init drive and the QEMU guest agent.
+1. **Image.** Proxmox downloads the Ubuntu 24.04 *minimal* cloud image for arm64 (pinned release) and checks its SHA256. This happens only on the first run.
+2. **Template.** Terraform builds a template VM (VMID 9000) from the image once:
+   - machine `virt` with UEFI (`ovmf` plus an EFI disk);
+   - CPU type `max`;
+   - virtio-scsi, a cloud-init drive and the QEMU guest agent.
+
+   A `terraform_data.template_no_kvm` step then sets `kvm: 0` on the template through the Proxmox API, so every clone starts in software emulation. The provider has no setting for this.
 3. **Servers.** For every entry in `config.yml`, Terraform makes a **linked clone** of the template. It then sets the CPU, RAM, disk size and static IP. cloud-init configures the rest on first boot:
    - hostname = server name;
    - your user and password;
@@ -59,26 +68,23 @@ When you run `terraform apply`:
    - a changed entry is updated in place;
    - a removed entry is destroyed.
 
+### Why this setup on a Mac
+
+- **Proxmox for arm64.** The x86 Proxmox ISO does not boot on Apple Silicon, and VirtualBox on Apple Silicon runs only ARM guests. The Mac therefore runs the official **Proxmox VE for arm64** in UTM.
+- **Software emulation.** M1/M2 chips cannot pass virtualisation through to a VM, so Proxmox has no `/dev/kvm`. Its servers run in emulation: slower, but fine for a lab. An Ubuntu server boots in about 90 s.
+
 ---
 
-## The two lab setups
+## The lab
 
-The same code runs on two labs. A few variables in `terraform.tfvars` select which one.
-
-| | **Windows lab** (original) | **Mac lab** (Apple Silicon) |
-|---|---|---|
-| Host | Windows 10 laptop, VirtualBox 7.2 | MacBook Air M2 16 GB, macOS 26, UTM 5 |
-| Proxmox | Proxmox VE 9.3 **x86**, 6 GB RAM, 2 vCPU, nested VT-x | Proxmox VE 9.3 **arm64**, 6 GB RAM, 4 vCPU, 64 GB disk |
-| Proxmox address | `https://localhost:8006`, SSH `ssh -p 2222 root@127.0.0.1` (NAT port forwards) | `https://192.168.64.10:8006`, SSH `ssh root@192.168.64.10` |
-| Server network | `10.0.2.0/24`, gateway `10.0.2.2`, behind NAT | `192.168.64.0/24` (UTM *Shared* network), gateway and DNS `192.168.64.1` |
-| SSH to a server | Through Proxmox: `ssh -J root@127.0.0.1:2222 ankush@10.0.2.20` | Direct: `ssh ankush@192.168.64.20` |
-| Speed | Hardware virtualisation (KVM) | No nested KVM on M1/M2: software emulation, about 90 s to boot a server |
-| tfvars | Defaults (`vm_arch = "amd64"`, `kvm = true`) | `vm_arch = "arm64"`, `kvm = false`, `ssh_jump = ""`, `dns_servers` |
-
-Why the Mac needs its own setup:
-
-- The x86 Proxmox ISO does not boot on Apple Silicon, and VirtualBox on Apple Silicon runs only ARM guests. The Mac therefore runs the official **Proxmox VE for arm64** in UTM.
-- The M1/M2 chip cannot pass virtualisation through to a VM. Proxmox therefore has no `/dev/kvm`, and its servers run in emulation.
+| Layer | Details |
+|---|---|
+| Host | MacBook Air M2, 16 GB RAM, macOS 26, UTM 5 |
+| UTM VM `Proxmox-ARM64` | QEMU backend, aarch64 `virt`, 4 vCPU, 6 GB RAM, 64 GB VirtIO disk, **Shared** network |
+| Proxmox | Proxmox VE 9.3 (arm64), node `pve`. Web UI `https://192.168.64.10:8006`, SSH `ssh root@192.168.64.10` |
+| Server network | UTM's shared network `192.168.64.0/24`. The Mac is `192.168.64.1`, which is also the gateway and DNS. Servers from `192.168.64.20` up. |
+| SSH to a server | Direct from the Mac: `ssh ankush@192.168.64.20`. No jump host is needed. |
+| Terraform | 1.10 or later, `bpg/proxmox` provider 0.125, local state |
 
 ---
 
@@ -89,74 +95,84 @@ Why the Mac needs its own setup:
 | `config.yml` | **The server list.** Defaults, plus one entry per server: `name` (= hostname), `vm_id`, `ip`, `username`, `cpu`, `memory_mb`, `disk_gb` |
 | `terraform/versions.tf` | Terraform and provider versions; local state in `terraform/state/` |
 | `terraform/providers.tf` | Proxmox API endpoint and token |
-| `terraform/variables.tf` | Every tunable value, with defaults |
-| `terraform/locals.tf` | Per-architecture settings: Ubuntu image, machine type, BIOS, CPU type (amd64 / arm64), SSH command |
+| `terraform/variables.tf` | Every tunable value, with defaults (`vm_arch`, `kvm`, `ssh_jump`, DNS, datastores, SSH key, …) |
+| `terraform/locals.tf` | Settings derived from `vm_arch` and `kvm`: Ubuntu image, machine type, BIOS, CPU type, SSH command |
 | `terraform/image.tf` | Proxmox downloads and checks the Ubuntu cloud image |
-| `terraform/template.tf` | The template VM (9000); on the Mac, also turns KVM off for it |
+| `terraform/template.tf` | The template VM (9000), plus the step that turns KVM off for it |
 | `terraform/server.tf` | One VM per `config.yml` entry, cloned from the template and configured by cloud-init |
 | `terraform/outputs.tf` | Per-server summary with the SSH command; passwords (sensitive) |
 | `terraform/terraform.tfvars` | **Secrets and lab settings**: API token, Proxmox address, passwords, arm64 switches. Template: `terraform.tfvars.example` |
 | `dashboard/` | Local web UI. See [dashboard/README.md](dashboard/README.md) |
 | `docs/` | Full guide (PDF / Word) and dashboard screenshots |
-| `enable-vtx-for-virtualbox.bat`, `restore-windows-hypervisor.bat` | Windows only: turn the Windows hypervisor off and on, so VirtualBox can give Proxmox nested VT-x |
 
 ---
 
 ## Prerequisites
 
-**On your computer**
+Install the tools with [Homebrew](https://brew.sh):
 
-| Tool | Windows | Mac |
-|---|---|---|
-| Git | git-scm.com | `brew install git` |
-| Terraform ≥ 1.10 | hashicorp.com | `brew install hashicorp/tap/terraform` |
-| PowerShell (for the dashboard) | Built in (5.1) | `brew install powershell` (7.x) |
-| Hypervisor for Proxmox | VirtualBox 7.2 | UTM: `brew install --cask utm` |
-| SSH key | `ssh-keygen -t ed25519` | `ssh-keygen -t ed25519` |
+```bash
+brew install git hashicorp/tap/terraform
+brew install powershell          # PowerShell 7 for the dashboard (a formula now, not a cask)
+brew install --cask utm          # runs the Proxmox VM
+```
+
+Create an SSH key if you have none:
+
+```bash
+ssh-keygen -t ed25519
+```
 
 Terraform copies `~/.ssh/id_ed25519.pub` into every server, so the key must exist before the first apply.
 
-**Hardware.** Proxmox needs at least 6 GB of RAM and about 64 GB of disk. Plan for a host with 16 GB of RAM.
+**Proxmox ISO.** Download `proxmox-ve_9.3-1-arm64.iso` from https://www.proxmox.com/en/downloads and check its SHA256:
 
-**Proxmox ISO**
+```bash
+shasum -a 256 proxmox-ve_9.3-1-arm64.iso
+# a09facb34d2fcc9f5d169a85b55b008784792ac4d6e25901397854251ed0a8de
+```
 
-- Windows: the x86 ISO from proxmox.com.
-- Mac: `proxmox-ve_9.3-1-arm64.iso`.
+If the official server is slow, use a mirror, for example `mirrors.tuna.tsinghua.edu.cn/proxmox/iso/`. The checksum proves the file is identical.
 
-Always check the SHA256 against the published value. A mirror is fine if the official server is slow, because the checksum proves the file is identical.
+**Hardware.** An Apple Silicon Mac with 16 GB of RAM. Proxmox takes 6 GB while it runs, and about 64 GB of disk.
 
 ---
 
 ## Setup, step by step
 
-### Step 1: Install Proxmox
+### Step 1: Create the Proxmox VM in UTM
 
-**Windows (VirtualBox)**
+In UTM, choose **Create a New Virtual Machine > Virtualize > Linux**, then set:
 
-1. Run `enable-vtx-for-virtualbox.bat` as administrator and reboot. This lets VirtualBox offer nested VT-x.
-2. Create the VM: 6 GB RAM, 2 vCPU, nested VT-x on, NAT network.
-3. Add port forwards: host `8006` to guest `8006` (web UI), and host `2222` to guest `22` (SSH).
-4. Install Proxmox from the x86 ISO.
-5. Check that `https://localhost:8006` opens.
+- 4 vCPU, 6144 MB RAM;
+- a 64 GB VirtIO disk;
+- network mode **Shared**;
+- name `Proxmox-ARM64`;
+- the arm64 ISO as the boot image;
+- a display, which you need for the graphical installer.
 
-**Mac (UTM)**
+### Step 2: Install Proxmox
 
-1. In UTM, create a VM with Virtualize > Linux:
-   - 4 vCPU, 6144 MB RAM, a 64 GB VirtIO disk;
-   - network mode **Shared**;
-   - attach the arm64 ISO;
-   - add a display if you want the graphical installer.
-2. Install Proxmox with these settings:
-   - filesystem **ext4**;
-   - hostname `pve.<domain>`;
-   - IP `192.168.64.10/24`;
-   - gateway and DNS `192.168.64.1`.
-3. Shut the VM down, remove the ISO from it, and start it again.
-4. Check that `https://192.168.64.10:8006` opens. The certificate is self-signed, so the browser warns once.
+Start the VM and install Proxmox with these settings:
 
-### Step 2: Create the Terraform user and token on Proxmox
+- filesystem **ext4** on the VirtIO disk;
+- hostname `pve.<domain>`;
+- IP `192.168.64.10/24`;
+- gateway and DNS `192.168.64.1`.
 
-Terraform never uses root. On the Proxmox shell, as root, run:
+When the install finishes, shut the VM down and remove the ISO from its drive in UTM. Otherwise it boots into the installer again. Then start it again.
+
+Open `https://192.168.64.10:8006`. The certificate is self-signed, so the browser warns once.
+
+Copy your Mac's SSH key to Proxmox, so you can log in without the root password:
+
+```bash
+ssh-copy-id root@192.168.64.10
+```
+
+### Step 3: Create the Terraform user and token on Proxmox
+
+Terraform never uses root. Run on Proxmox (`ssh root@192.168.64.10`):
 
 ```bash
 # Allow the "local" storage to hold imported cloud images
@@ -171,26 +187,17 @@ pveum aclmod / -user terraform@pve -role TerraformProv
 pveum user token add terraform@pve tf --privsep 0
 ```
 
-The last command prints the token secret **once**. Copy it into `terraform.tfvars` as `pve_api_token = "terraform@pve!tf=<secret>"`.
+The last command prints the token secret **once**. Copy it into `terraform.tfvars` in the next step.
 
-### Step 3: Get the code and fill in `terraform.tfvars`
+`VM.Config.HWType` is required: it lets Terraform turn KVM off on the template.
+
+### Step 4: Get the code and fill in `terraform.tfvars`
 
 ```bash
-git clone https://github.com/ankushjha-aj/proxomos-iac-terraform.git
+git clone -b mac https://github.com/ankushjha-aj/proxomos-iac-terraform.git
 cd proxomos-iac-terraform
 cp terraform/terraform.tfvars.example terraform/terraform.tfvars    # if you don't have one yet
 ```
-
-**Windows lab**
-
-```hcl
-pve_endpoint  = "https://localhost:8006/"
-pve_api_token = "terraform@pve!tf=<secret>"
-pve_node      = "pve"
-vm_passwords  = { "ankush-web-1" = "<password>" }   # optional, one per server
-```
-
-**Mac lab**
 
 ```hcl
 pve_endpoint  = "https://192.168.64.10:8006/"
@@ -202,12 +209,15 @@ kvm         = false                        # no nested KVM on M1/M2: software em
 ssh_jump    = ""                           # servers are reachable directly, no jump host
 dns_servers = ["192.168.64.1", "8.8.8.8"]
 
-vm_passwords = { "ankush-web-1" = "<password>" }
+# Console password per server (name must match config.yml). Optional.
+vm_passwords = {
+  "ankush-web-1" = "<password>"
+}
 ```
 
 A server with no entry in `vm_passwords` gets a random password. Show it with `terraform output -json vm_passwords`.
 
-### Step 4: Describe your servers in `config.yml`
+### Step 5: Describe your servers in `config.yml`
 
 ```yaml
 defaults:
@@ -215,23 +225,24 @@ defaults:
   cpu: 1
   memory_mb: 1024
   disk_gb: 10
-  gateway: 192.168.64.1        # Windows lab: 10.0.2.2
+  gateway: 192.168.64.1
   tags: [terraform, ubuntu]
 
 servers:
   - name: ankush-web-1         # VM name and hostname: lowercase, digits, "-"
     vm_id: 101                 # unique
-    ip: 192.168.64.20/24       # unique, same /24 as the gateway (Windows lab: 10.0.2.20/24)
+    ip: 192.168.64.20/24       # unique, same /24 as the gateway
     disk_gb: 20                # any field here overrides the default
 ```
 
 Rules, which the dashboard also checks:
 
 - name, VM ID and IP must be unique;
-- these IPs are reserved and refused: the gateway, Proxmox's own IP, `.0` and `.255`;
+- these IPs are reserved and refused: `.0`, the gateway (`.1`), Proxmox (`.10`) and `.255`;
+- the IP must be in the gateway's `/24` network;
 - disks can grow but never shrink.
 
-### Step 5: Build everything with Terraform
+### Step 6: Build everything with Terraform
 
 ```bash
 cd terraform
@@ -241,16 +252,15 @@ terraform apply       # type "yes": image -> template -> servers
 terraform output      # per-server summary with the SSH command
 ```
 
-The first apply takes a few minutes, mostly for the image download. Running `terraform plan` afterwards should print **"No changes"**, which means the servers match the code.
+The first apply takes a few minutes: the image download, then about 90 s for each server to boot in emulation. Running `terraform plan` afterwards should print **"No changes"**, which means the servers match the code.
 
-### Step 6: Log in to a server
+### Step 7: Log in to a server
 
 ```bash
-ssh ankush@192.168.64.20                         # Mac lab
-ssh -J root@127.0.0.1:2222 ankush@10.0.2.20      # Windows lab (through Proxmox)
+ssh ankush@192.168.64.20
 ```
 
-`terraform output` prints the exact command for each server. You can also use the Proxmox web console (VM > Console) with the user's password.
+`terraform output` prints the exact command for each server. You can also use the Proxmox web console (VM > Console) and log in with the user's password.
 
 ---
 
@@ -258,10 +268,10 @@ ssh -J root@127.0.0.1:2222 ankush@10.0.2.20      # Windows lab (through Proxmox)
 
 ### Start and stop the lab
 
-| | Start | Stop |
-|---|---|---|
-| Mac | `utmctl start Proxmox-ARM64` (or open UTM and press Play), then wait about 1 min | `ssh root@192.168.64.10 poweroff`, then quit UTM |
-| Windows | Start the Proxmox VM in VirtualBox | Shut it down from Proxmox, or ACPI shutdown in VirtualBox |
+| | Command |
+|---|---|
+| Start | `utmctl start Proxmox-ARM64` (or open UTM and press Play), then wait about 1 min for `https://192.168.64.10:8006` |
+| Stop | `ssh root@192.168.64.10 poweroff`, then quit UTM |
 
 Proxmox must be running before you use Terraform or the dashboard. Stopping it frees its 6 GB of RAM. All VMs, the template and the state stay on disk, ready for next time.
 
@@ -284,8 +294,7 @@ Edit `config.yml`, run `terraform plan` to review, then `terraform apply`.
 
 A local web UI that does all of the above without editing files by hand.
 
-- **Windows:** double-click `dashboard\start-dashboard.bat`.
-- **Mac:** double-click `dashboard/start-dashboard.command`, or run it from a terminal. The first time, macOS may block it: right-click it, then choose **Open**.
+Double-click `dashboard/start-dashboard.command`, or run `./dashboard/start-dashboard.command` in a terminal. It uses PowerShell 7. The first time, macOS may block it: right-click it, choose **Open**, then **Open** again.
 
 It opens **http://localhost:8790**. Keep its window open while you use the page.
 
@@ -295,7 +304,7 @@ It opens **http://localhost:8790**. Keep its window open while you use the page.
 - the SSH command;
 - **Show password**, which hides it again after 30 s.
 
-**+ Add server / Edit / Delete.** A form that checks every value before it writes `config.yml`. The password goes to `terraform.tfvars`, never to `config.yml`.
+**+ Add server / Edit / Delete.** A form that checks every value before it writes `config.yml`. The password goes to `terraform.tfvars`, never to `config.yml`. **Save & Plan** and **Apply** also work right inside the form.
 
 **Init / Validate / Plan / Apply / Output.** Run Terraform with live, colour-coded output. **Apply** is enabled only after a successful Plan, and only while the config is unchanged since that Plan, so you apply exactly what you reviewed. It warns when anything will be destroyed.
 
@@ -317,18 +326,15 @@ More detail: [dashboard/README.md](dashboard/README.md).
 
 | Problem | Cause and fix |
 |---|---|
-| `terraform plan` can't connect | Proxmox is not running, or `pve_endpoint` is wrong. Start the lab and open the web UI to check. |
-| `401 / permission denied` | Wrong or expired token, or the role is missing a privilege. Recreate the token (Step 2). |
+| `terraform plan` can't connect | Proxmox is not running. Start it with `utmctl start Proxmox-ARM64` and open `https://192.168.64.10:8006` to check. |
+| `401 / permission denied` | Wrong or expired token, or the role is missing a privilege. Recreate the token (Step 3). |
+| Server takes about 90 s to boot | Expected. Without nested KVM, servers run in emulation (`kvm = false`, CPU type `max`). |
+| Dashboard memory card shows more than the VM's RAM | Expected under emulation. It is QEMU's own memory use, not a leak. |
+| Proxmox VM boots into the installer again | The ISO is still attached. Remove it from the VM's drive in UTM. |
+| Installer screen is blank | The UTM VM has no display. Add one in the VM's settings (Devices > Display). |
+| Proxmox has a different IP range | UTM's shared network is usually `192.168.64.0/24`. Check the Mac's side with `ifconfig bridge100`, then adjust the IPs in tfvars and `config.yml`. |
+| `brew install --cask powershell` fails | PowerShell is now a formula: `brew install powershell`. |
+| macOS won't open `start-dashboard.command` | Right-click it, choose **Open**, then **Open** again; or run `chmod +x dashboard/start-dashboard.command`. |
 | Server boots without network or hostname | The minimal Ubuntu kernel can't read an IDE CD-ROM, so the cloud-init drive must be on `scsi1`, as `server.tf` does. Don't move it to `ide2`. |
-| Mac: server takes about 90 s to boot | Expected. Without nested KVM, servers run in emulation (`kvm = false`, CPU type `max`). |
-| Mac: memory card shows more than the VM's RAM | Expected under emulation. It is QEMU's own memory use, not a leak. |
-| Windows: SSH to `localhost` fails | The VirtualBox port forward listens on IPv4 only. Use `127.0.0.1`. |
-| Windows: VirtualBox offers no nested VT-x | Run `enable-vtx-for-virtualbox.bat` and reboot. `restore-windows-hypervisor.bat` undoes it. |
+| A clone boots to a UEFI shell or not at all | Its `bios` / `machine` were reset. `server.tf` sets them explicitly (`ovmf`, `virt`), because the provider would otherwise default clones to SeaBIOS. |
 | Plan wants to recreate existing VMs | The state file is missing. Copy `terraform/state/terraform.tfstate` from the computer that created them. |
-
-**What `vm_arch = "arm64"` and `kvm = false` change** (see `terraform/locals.tf`):
-
-- the arm64 Ubuntu image;
-- machine `virt` with UEFI (`ovmf` plus an EFI disk) instead of `q35` with SeaBIOS;
-- CPU type `max` instead of `host`;
-- a `terraform_data.template_no_kvm` step that sets `kvm: 0` on the template through the Proxmox API (the provider has no setting for it), so every clone starts without KVM.
