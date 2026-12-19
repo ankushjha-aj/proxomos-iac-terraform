@@ -145,7 +145,7 @@ function Test-Server($s, $orig, $servers, $defaults) {
   if ($s.username -notmatch '^[a-z_][a-z0-9_-]{0,31}$' -or $s.username -eq 'root') { $e += 'Username: lowercase Linux user name, not "root".' }
   if ($null -ne $s.vm_id -and ($s.vm_id -lt 100 -or $s.vm_id -gt 999999)) { $e += 'VM ID must be between 100 and 999999.' }
   if ($s.vm_id -eq 9000) { $e += 'VM ID 9000 is the Ubuntu template.' }
-  if ($null -ne $s.cpu -and ($s.cpu -lt 1 -or $s.cpu -gt 2)) { $e += 'CPU: 1 or 2 cores (the Proxmox host has 2).' }
+  if ($null -ne $s.cpu -and ($s.cpu -lt 1 -or $s.cpu -gt 4)) { $e += 'CPU: 1 to 4 cores (the Proxmox host has 4).' }
   if ($null -ne $s.memory_mb -and ($s.memory_mb -lt 512 -or $s.memory_mb -gt 5120)) { $e += 'RAM: 512 to 5120 MB (the Proxmox host has about 5.8 GB).' }
   if ($null -ne $s.disk_gb -and ($s.disk_gb -lt 8 -or $s.disk_gb -gt 100)) { $e += 'Disk: 8 to 100 GB (the template disk is 8 GB).' }
   $ipOk = $false

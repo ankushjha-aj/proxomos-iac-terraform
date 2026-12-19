@@ -93,7 +93,7 @@ Every value is checked before saving:
 | VM ID | 100 to 999999; unique; not 9000 (the template) |
 | IP | `address/prefix`, for example `192.168.64.21/24`; unique; in the gateway's `/24` network |
 | Reserved IPs | `.0`, `.255`, the gateway (`192.168.64.1`) and the Proxmox host (`192.168.64.10`, taken from `pve_endpoint`) |
-| CPU | 1 or 2 cores |
+| CPU | 1 to 4 cores (the Proxmox VM has 4 vCPU) |
 | RAM | 512 to 5120 MB |
 | Disk | 8 to 100 GB; can grow, never shrink |
 | Password | No line breaks or control characters |
